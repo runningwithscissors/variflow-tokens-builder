@@ -19,7 +19,7 @@
         }
     ],
     "support": {
-        "docs": "https://gobison.digital/docs/variflow-builder-craft"
+        "docs": "https://gobison.digital/docs-craft/variflow-builder-craft"
     },
     "require": {
         "php": ">=8.2",
@@ -39,8 +39,8 @@
         "name": "Variflow Builder",
         "developer": "Bison Digital",
         "developerUrl": "https://bisondigital.com",
-        "documentationUrl": "https://gobison.digital/docs/variflow-builder-craft",
-        "changelogUrl": "https://raw.githubusercontent.com/bison-digital/craft-variflow-builder/main/CHANGELOG.md",
+        "documentationUrl": "https://gobison.digital/docs-craft/variflow-builder-craft",
+        "changelogUrl": "https://raw.githubusercontent.com/runningwithscissors/variflow-tokens-builder/main/CHANGELOG.md",
         "class": "BisonDigital\\VariflowBuilder\\Craft\\Plugin"
     },
     "config": {

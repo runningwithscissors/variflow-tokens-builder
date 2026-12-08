@@ -199,9 +199,9 @@ The full terms are in [LICENSE.md](LICENSE.md). The page editor uses Lit.
 ## Support
 
 - This guide online:
-  [gobison.digital/docs/variflow-builder-craft](https://gobison.digital/docs/variflow-builder-craft).
+  [gobison.digital/docs-craft/variflow-builder-craft](https://gobison.digital/docs-craft/variflow-builder-craft).
   Variflow Tokens for Craft's guide is at
-  [gobison.digital/docs/variflow-tokens-craft](https://gobison.digital/docs/variflow-tokens-craft).
+  [gobison.digital/docs-craft/variflow-tokens-craft](https://gobison.digital/docs-craft/variflow-tokens-craft).
 - Help and questions: [gobison.digital/support](https://gobison.digital/support) or
   [jon@gobison.digital](mailto:jon@gobison.digital).
 - Version history: [CHANGELOG.md](CHANGELOG.md).
