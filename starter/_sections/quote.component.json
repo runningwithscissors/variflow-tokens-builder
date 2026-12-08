@@ -1,0 +1,12 @@
+{
+  "name": "quote",
+  "label": "Quote",
+  "description": "A pull quote, with who said it.",
+  "icon": "quote-left",
+  "version": 1,
+  "fields": [
+    { "name": "quote", "label": "Quote", "type": "textarea", "required": true, "rows": 3, "maxLength": 400, "inline": true },
+    { "name": "person", "label": "Name", "type": "text", "maxLength": 80, "inline": true },
+    { "name": "role", "label": "Role", "type": "text", "maxLength": 120, "inline": true }
+  ]
+}

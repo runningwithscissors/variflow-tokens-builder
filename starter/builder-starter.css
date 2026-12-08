@@ -1,0 +1,230 @@
+/*
+ * Variflow Builder starter stylesheet. Plain CSS, no build step. It styles the starter parts
+ * (_sections/*.html on ExpressionEngine, *.twig on Craft; classes starting sk-) and the names in
+ * _sections/design.json: the schemes (data-vf-scheme), the button and card styles
+ * (data-vf-variant). Change it freely: it's yours.
+ *
+ * Load it in the page's <head>, with Builder's stylesheet (design.json's values and schemes, the
+ * layouts and motion):
+ *   <link rel="stylesheet" href="/css/builder-starter.css">
+ *   {exp:variflow_builder:css}                  (ExpressionEngine)
+ *   {{ variflowBuilderCss() }}                  (Craft)
+ *
+ * Schemes and values come from design.json (edit them in Builder › Design). A new component
+ * style (data-vf-variant) needs its rules here.
+ */
+
+/* -- Schemes: their colours come from design.json (Builder's css tag sets
+ *    --vf-scheme-surface, -text, -muted, -action and -on-action on each [data-vf-scheme]); the
+ *    fallbacks are the light scheme's, for a page without the tag. Everything below uses --sk-*. */
+
+:root,
+[data-vf-scheme] {
+  --sk-surface: var(--vf-scheme-surface, #ffffff);
+  --sk-text: var(--vf-scheme-text, #1d2430);
+  --sk-muted: var(--vf-scheme-muted, #5b6576);
+  --sk-action: var(--vf-scheme-action, #2f5bd3);
+  --sk-on-action: var(--vf-scheme-on-action, #ffffff);
+  --sk-raised: color-mix(in srgb, var(--sk-surface), #ffffff 6%);
+  --sk-border: color-mix(in srgb, var(--sk-text) 14%, var(--sk-surface));
+}
+[data-vf-scheme] {
+  background: var(--sk-surface);
+  color: var(--sk-text);
+}
+
+/* -- The page -------------------------------------------------------------------------------- */
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--sk-text);
+  background: var(--sk-surface);
+}
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Components in a column stack with a gap; a component's own Space above (an inline margin) wins. */
+[data-vf-layout] > * > * + * {
+  margin-block-start: 1.25rem;
+}
+[data-vf-layout] + [data-vf-layout] {
+  margin-block-start: 2.5rem;
+}
+
+/* -- Sections ---------------------------------------------------------------------------------- */
+
+.sk-section {
+  --sk-accent: var(--sk-action);
+}
+.sk-hero {
+  position: relative;
+  isolation: isolate;
+}
+.sk-hero--photo {
+  background-image: linear-gradient(rgb(10 14 22 / 0.62), rgb(10 14 22 / 0.62)), var(--sk-hero-photo);
+  background-size: cover;
+  background-position: center;
+  color: #ffffff;
+  --sk-text: #ffffff;
+  --sk-muted: #e3e8f0;
+}
+.sk-cta [data-vf-layout] {
+  align-items: center;
+}
+
+/* -- Text -------------------------------------------------------------------------------------- */
+
+.sk-eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--sk-accent, var(--sk-action));
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* On dark and brand schemes an accent picked for light backgrounds is too dark to read: lighten it. */
+[data-vf-scheme="dark"] .sk-eyebrow,
+[data-vf-scheme="dark"] .sk-text a,
+[data-vf-scheme="dark"] [data-vf-variant~="button:ghost"] {
+  color: color-mix(in srgb, var(--sk-accent, var(--sk-action)) 45%, #ffffff);
+}
+[data-vf-scheme="brand"] .sk-eyebrow,
+[data-vf-scheme="brand"] .sk-text a,
+[data-vf-scheme="brand"] [data-vf-variant~="button:ghost"] {
+  color: var(--sk-text);
+}
+.sk-h1,
+.sk-h2,
+.sk-h3 {
+  margin: 0;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.sk-h1 { font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem); }
+.sk-h2 { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); }
+.sk-h3 { font-size: 1.375rem; }
+
+.sk-text > :first-child { margin-top: 0; }
+.sk-text > :last-child { margin-bottom: 0; }
+.sk-text a { color: var(--sk-accent, var(--sk-action)); }
+.sk-text--lead { font-size: 1.25rem; color: var(--sk-muted); }
+.sk-text--small { font-size: 0.875rem; color: var(--sk-muted); }
+
+/* -- Images ------------------------------------------------------------------------------------ */
+
+.sk-image {
+  margin: 0;
+}
+.sk-image img {
+  width: 100%;
+  border-radius: var(--sk-radius, 0);
+}
+.sk-image--wide img { aspect-ratio: 16 / 9; object-fit: cover; }
+.sk-image--standard img { aspect-ratio: 4 / 3; object-fit: cover; }
+.sk-image--square img { aspect-ratio: 1; object-fit: cover; }
+.sk-image figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--sk-muted);
+}
+
+/* -- Buttons: data-vf-variant="button:primary|secondary|ghost" ---------------------------------- */
+
+.sk-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.sk-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.7rem 1.25rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.sk-button,
+[data-vf-variant~="button:primary"] {
+  background: var(--sk-action);
+  color: var(--sk-on-action);
+}
+[data-vf-variant~="button:primary"]:hover {
+  background: color-mix(in srgb, var(--sk-action) 85%, var(--sk-text));
+}
+[data-vf-variant~="button:secondary"] {
+  background: transparent;
+  color: var(--sk-text);
+  border-color: currentColor;
+}
+[data-vf-variant~="button:secondary"]:hover {
+  background: color-mix(in srgb, var(--sk-text) 8%, transparent);
+}
+[data-vf-variant~="button:ghost"] {
+  background: transparent;
+  color: var(--sk-accent, var(--sk-action));
+  padding-inline: 0;
+}
+[data-vf-variant~="button:ghost"]::after {
+  content: "→";
+}
+.sk-button:focus-visible {
+  outline: 3px solid var(--sk-accent, var(--sk-action));
+  outline-offset: 2px;
+}
+
+/* -- Cards: data-vf-variant="card:raised|outline|flat" ----------------------------------------- */
+
+.sk-card-wrap {
+  height: 100%;
+}
+.sk-card {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 1.5rem;
+  border-radius: 14px;
+  background: var(--sk-raised);
+  color: var(--sk-text);
+}
+.sk-card > * + * {
+  margin-block-start: 1rem;
+}
+[data-vf-variant~="card:raised"] {
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.06), 0 8px 24px rgb(16 24 40 / 0.1);
+}
+[data-vf-variant~="card:outline"] {
+  background: transparent;
+  border: 1px solid var(--sk-border);
+}
+[data-vf-variant~="card:flat"] {
+  background: color-mix(in srgb, var(--sk-text) 6%, var(--sk-surface));
+}
+
+/* -- Quote ------------------------------------------------------------------------------------- */
+
+.sk-quote {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  border-inline-start: 4px solid var(--sk-accent, var(--sk-action));
+}
+.sk-quote blockquote {
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.45;
+}
+.sk-quote blockquote p { margin: 0; }
+.sk-quote figcaption {
+  margin-top: 0.75rem;
+  color: var(--sk-muted);
+}
+.sk-quote figcaption strong { color: var(--sk-text); }

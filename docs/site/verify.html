@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verifying parts · Variflow Builder for Craft</title>
+<meta name="description" content="variflow-builder/verify: the checks, options, exit codes and JSON.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b0c58182">
+<script>try{var t=localStorage.getItem('vf-docs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Variflow Builder for Craft</span><span class="ver">1.0.0</span></a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs" aria-controls="results" aria-expanded="false">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <button class="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+
+<div class="wrap">
+  <nav id="nav" class="nav" aria-label="Documentation">
+    <p class="nav-group">Start</p>
+    <ul>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="editing.html">Editing pages</a></li>
+    </ul>
+    <p class="nav-group">Developers</p>
+    <ul>
+      <li><a href="parts.html">Parts</a></li>
+      <li><a href="pages.html">Pages</a></li>
+      <li><a href="without-tokens.html">Without Variflow Tokens</a></li>
+      <li><a href="byo-css.html">Bring your own CSS</a></li>
+      <li><a href="verify.html" aria-current="page">Verifying parts</a></li>
+    </ul>
+    <p class="nav-group">Reference</p>
+    <ul>
+      <li><a href="changelog.html">Changelog</a></li>
+      <li><a href="license.html">Licence</a></li>
+    </ul>
+  </nav>
+
+  <main id="content" class="content">
+    <h1>Verifying parts</h1>
+    <article class="prose">
+<p><code>variflow-builder/verify</code> loads a site's parts and checks each one, in two passes:</p>
+<ol>
+<li><strong>Structure.</strong> Every key known and every value the right type; names unique and matching their
+files; each section's and component's Twig partial present, with inline fields marked; containers naming real components; pattern and section trees well-formed (sections
+only at the top, layouts nested at most three deep); no free colours, sizes or fonts.</li>
+<li><strong>The live token build</strong>, through Variflow Tokens' Integration API: every scheme, token group
+(and its type), variant group and container exists; defaults are real tokens, schemes and
+variants; the presets sections name exist; <code>minSpan</code> is within the grid; every preset and
+component in a tree fits where it sits. Query components' sections and category groups,
+entries fields' sections and mapped fields, and image fields' volumes, are checked against the
+site.</li>
+</ol>
+<p>It reads files (and the patterns saved in the editor, which it checks the same way: their &quot;file&quot;
+is <code>saved:&lt;name&gt;</code>) and writes nothing.</p>
+<pre><code class="language-sh">php craft variflow-builder/verify [--site=&lt;handle|id&gt;] [--json] [--strict]
+</code></pre>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--site</code></td>
+<td>A site's handle or ID. The primary site when left out.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>Print the result as JSON (below).</td>
+</tr>
+<tr>
+<td><code>--strict</code></td>
+<td>Fail on warnings as well as errors.</td>
+</tr>
+</tbody>
+</table></div>
+<p>On a local stack, run it where the site's PHP runs: <code>ddev craft …</code> on DDEV, <code>lando php craft …</code>
+on Lando. <strong>Verify</strong> on <strong>Variflow Builder › Parts</strong> runs the same checks for the site you've
+chosen there.</p>
+<h2 id="exit-codes"><a class="anchor" href="#exit-codes" aria-hidden="true">#</a>Exit codes</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>The parts are clean (warnings allowed, unless <code>--strict</code>). A site with no <code>_sections/</code> folder is clean too: there's nothing to check.</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>Problems: at least one error, or with <code>--strict</code> a warning.</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>It can't run: Variflow Tokens isn't installed or enabled, its Integration API is too old, the site has no live token build, or there's no such site.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="output"><a class="anchor" href="#output" aria-hidden="true">#</a>Output</h2>
+<p>As <code>variflow/verify</code>'s: the site and a headline, then errors grouped by code, warnings and notes.
+Each problem ends with its file (in <code>_sections/</code>) and line.</p>
+<pre><code>[default] 1 error in 25 parts.
+  Error · group_missing (1)
+    The live build has no token group space.section. (band.section.json:14)
+  Parts: 4 sections, 18 components, 3 patterns in /var/www/html/templates/_sections
+</code></pre>
+<p>Warnings are problems that don't stop a part working: a partial with no schema, a file that isn't
+a part, a <code>data-vfb-field</code> marker on a field that isn't inline, a deprecated token as a default,
+a narrow layout that can never apply, or a pattern file and a saved pattern with the same name
+(<code>saved_shadowed</code>: the file wins; <a href="parts.html#name-clashes">Parts</a>).</p>
+<p>The folder is the same for every site (<code>templates/_sections/</code>), so <code>--site</code> changes what the
+parts are checked against: that site's live token build, its sections, volumes and category
+groups, and its saved patterns.</p>
+<h2 id="json"><a class="anchor" href="#json" aria-hidden="true">#</a>JSON</h2>
+<p><code>--json</code> prints one object:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>site</code>, <code>siteId</code></td>
+<td>The site checked (its handle and ID).</td>
+</tr>
+<tr>
+<td><code>folder</code></td>
+<td>The <code>_sections/</code> folder (null when it couldn't run).</td>
+</tr>
+<tr>
+<td><code>ok</code>, <code>exitCode</code>, <code>strict</code></td>
+<td>The result, as the exit code.</td>
+</tr>
+<tr>
+<td><code>cantRun</code></td>
+<td>Why it couldn't run, or null.</td>
+</tr>
+<tr>
+<td><code>summary</code></td>
+<td><code>sections</code>, <code>components</code>, <code>patterns</code>, <code>errors</code>, <code>warnings</code>.</td>
+</tr>
+<tr>
+<td><code>parts</code></td>
+<td>Each part that loaded: <code>kind</code>, <code>name</code>, <code>label</code>, <code>description</code>, <code>icon</code>, <code>version</code>, <code>file</code>, <code>partial</code>, <code>fields</code>, <code>appearance</code>, the kind's own keys, and <code>issues</code> (how many). A pattern has <code>source</code> (<code>file</code> or <code>db</code>), and a saved one <code>saved</code> (<code>id</code>, <code>createdBy</code>, <code>createdAt</code>, <code>updatedBy</code>, <code>updatedAt</code>).</td>
+</tr>
+<tr>
+<td><code>issues</code></td>
+<td>Each problem: <code>severity</code> (<code>error</code> or <code>warning</code>), <code>code</code>, <code>message</code>, <code>file</code>, <code>line</code>, <code>pointer</code> (the JSON pointer in the file). A problem with the site as a whole (no grid in the build) has no file.</td>
+</tr>
+<tr>
+<td><code>notes</code></td>
+<td>Notes, such as a missing folder.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="in-a-deploy"><a class="anchor" href="#in-a-deploy" aria-hidden="true">#</a>In a deploy</h2>
+<p>Run it after <code>variflow/build</code> (or <code>variflow/verify</code>), so the parts are checked against the token
+build you're deploying:</p>
+<pre><code class="language-sh">php craft variflow/build &amp;&amp; php craft variflow-builder/verify --strict
+</code></pre>
+<h2 id="exporting-a-saved-pattern"><a class="anchor" href="#exporting-a-saved-pattern" aria-hidden="true">#</a>Exporting a saved pattern</h2>
+<p><code>variflow-builder/export-pattern</code> writes a pattern saved in the editor to a pattern file, so you
+can commit it (<a href="parts.html#exporting-a-saved-pattern">Parts</a>), then checks the file it wrote as
+verify checks a pattern file. Saved patterns live in the database, not in project config, so this
+is how one travels to another environment.</p>
+<pre><code class="language-sh">php craft variflow-builder/export-pattern &lt;name&gt; [--site=&lt;handle|id&gt;] [--out=&lt;dir&gt;] [--force] [--delete-db]
+</code></pre>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;name&gt;</code></td>
+<td>The saved pattern's name.</td>
+</tr>
+<tr>
+<td><code>--site</code></td>
+<td>A site's handle or ID. The primary site when left out.</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td>Write into this folder instead of <code>templates/_sections/patterns/</code>.</td>
+</tr>
+<tr>
+<td><code>--force</code></td>
+<td>Overwrite a file that's there. Without it, an existing file is never touched.</td>
+</tr>
+<tr>
+<td><code>--delete-db</code></td>
+<td>After a clean export into <code>templates/_sections/patterns/</code>, remove the saved pattern: the file takes over. Copies on pages keep working, since they find their pattern by name. Refused with <code>--out</code> somewhere else.</td>
+</tr>
+</tbody>
+</table></div>
+<p>It writes <code>&lt;name&gt;.pattern.json</code> (two-space indents, a final newline) and prints any problems in it,
+each with its place. Exit codes are verify's:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>Written, and the file is clean.</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>Written, but the file has problems (the saved pattern names a part or token that's since gone, say): fix the saved pattern on Builder › Saved patterns and export again. With <code>--delete-db</code> nothing is removed.</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>It can't run: no name given, no saved pattern by that name on the site (it lists the ones there are), the file exists (and no <code>--force</code>), the folder can't be written, <code>--delete-db</code> outside <code>templates/_sections/patterns/</code>, or no such site.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="thumbnails"><a class="anchor" href="#thumbnails" aria-hidden="true">#</a>Thumbnails</h2>
+<p><code>variflow-builder/verify</code>, Builder › Parts, and <strong>Check</strong> and <strong>Save</strong> on Builder › Parts › Edit
+check each part's <a href="parts.html#thumbnails">thumbnail</a> against the site's assets:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>thumbnail_missing</code></td>
+<td>The file isn't there: the asset is gone (deleted, or the database didn't travel with the part files). The Library shows the schematic (a component, its icon). A warning: set the thumbnail again, or fix the reference.</td>
+</tr>
+<tr>
+<td><code>thumbnail_not_image</code></td>
+<td>The file isn't an image. The Library shows the fallback. A warning.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Thumbnails never block a save or an insert: a part with a missing one still works.</p>
+<h2 id="icons-and-groups"><a class="anchor" href="#icons-and-groups" aria-hidden="true">#</a>Icons and groups</h2>
+<p>Verify checks <a href="parts.html#your-own-icons">your own icons</a> and <a href="parts.html#library-groups">Library groups</a>:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>icon_missing</code></td>
+<td>A part's <code>icon</code> is neither Builder's nor an <code>icons/&lt;name&gt;.svg</code>: it shows a fallback icon. A warning.</td>
+</tr>
+<tr>
+<td><code>icon_cleaned</code></td>
+<td>An icon file had things the editor doesn't draw (scripts, styles, links, <code>on…</code> attributes…), and says which; they're removed. A warning: edit the file to leave them out.</td>
+</tr>
+<tr>
+<td><code>icon_refused</code></td>
+<td>An icon file can't be used: over 16 KB, not well-formed XML, not an <code>&lt;svg&gt;</code>, or nothing left to draw. A warning.</td>
+</tr>
+<tr>
+<td><code>bad_groups</code></td>
+<td><code>groups.json</code> isn't a list of group names, or has an item that isn't one. A warning.</td>
+</tr>
+</tbody>
+</table></div>
+<p>An icon with the same name as one of Builder's replaces it for your parts; verify notes that.</p>
+    </article>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="byo-css.html"><span>Previous</span>Bring your own CSS</a>
+      <a class="next" href="changelog.html"><span>Next</span>Changelog</a>
+    </nav>
+    <footer class="foot">Variflow Builder for Craft 1.0.0 · This guide is also in the plugin’s <code>docs/</code> folder as Markdown.</footer>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li class="l2"><a href="#exit-codes">Exit codes</a></li>
+      <li class="l2"><a href="#output">Output</a></li>
+      <li class="l2"><a href="#json">JSON</a></li>
+      <li class="l2"><a href="#in-a-deploy">In a deploy</a></li>
+      <li class="l2"><a href="#exporting-a-saved-pattern">Exporting a saved pattern</a></li>
+      <li class="l2"><a href="#thumbnails">Thumbnails</a></li>
+      <li class="l2"><a href="#icons-and-groups">Icons and groups</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="assets/search-index.js?v=5752ed74"></script>
+<script src="assets/site.js?v=7e8165d6"></script>
+</body>
+</html>

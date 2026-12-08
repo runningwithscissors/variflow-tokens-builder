@@ -1,0 +1,6 @@
+{# A LineDiff::hunks() list as a small unified diff. #}
+{% for hunk in hunks %}
+    <pre class="code" style="margin: 0 0 8px; padding: 8px; overflow: auto; background: var(--gray-050, #f3f7fc); border-radius: 4px">{% for l in hunk %}<span style="display: block; {{ l.op == '+' ? 'background: rgba(39, 171, 131, .15)' : (l.op == '-' ? 'background: rgba(207, 17, 36, .12)' : '') }}">{{ l.op }} {{ l.line }}</span>{% endfor %}</pre>
+{% else %}
+    <p class="light">No differences.</p>
+{% endfor %}

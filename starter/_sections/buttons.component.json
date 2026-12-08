@@ -1,0 +1,8 @@
+{
+  "name": "buttons",
+  "label": "Buttons",
+  "description": "A row of buttons that wraps on small screens.",
+  "icon": "grip-lines",
+  "version": 1,
+  "children": { "accepts": ["button"], "min": 1, "max": 4 }
+}

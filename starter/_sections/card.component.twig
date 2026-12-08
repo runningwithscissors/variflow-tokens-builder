@@ -1,0 +1,3 @@
+{# Starter Card: its children go at vfb.content. vfb.attrs carries its style, scheme and hover;
+   the entrance goes on a wrapper (vfb.enter), since one element can't take both. #}
+<div class="sk-card-wrap" {{ vfb.enter }}><div class="sk-card" {{ vfb.attrs }}>{{ vfb.content }}</div></div>

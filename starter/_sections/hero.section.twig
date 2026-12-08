@@ -1,0 +1,4 @@
+{# Starter Hero: like Section, with an optional background photo behind a dark overlay. #}
+<section class="sk-section sk-hero{% if vfb.field.background %} sk-hero--photo{% endif %}" {{ vfb.attrs }} style="padding-block: {{ vfb.appearance.space_above }} {{ vfb.appearance.space_below }}; --sk-accent: {{ vfb.appearance.accent }};{% if vfb.field.background %} --sk-hero-photo: url('{{ vfb.field.background }}');{% endif %}">
+  <div data-vf-container="{{ vfb.container }}">{{ vfb.content }}</div>
+</section>

@@ -1,0 +1,33 @@
+{# Builder › Parts › Revisions (BC5, EE's views/part_revisions.php). #}
+{% extends '_layouts/cp' %}
+{% set notes = {saved: 'Saved', disk: 'Changed outside the control panel', deleted: 'Deleted'} %}
+{% block content %}
+    <p class="light">The last {{ keep }} versions of {{ current.jsonFile() }} and {{ current.htmlFile() }}, newest first. Open one to save it as the current version.</p>
+    {% if compare %}
+        <h2>The revision from {{ compare.revision.createdAt|datetime('short') }}, against the files now</h2>
+        <h3>{{ current.jsonFile() }}</h3>
+        {% include 'variflow-builder/parts/_diff' with {hunks: compare.json} only %}
+        <h3>{{ current.htmlFile() }}</h3>
+        {% include 'variflow-builder/parts/_diff' with {hunks: compare.html} only %}
+    {% endif %}
+    <table class="data fullwidth" data-vfb-revisions>
+        <thead><tr><th scope="col">When</th><th scope="col">What</th><th scope="col">Who</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+        {% for r in list %}
+            <tr data-revision="{{ r.id }}">
+                <td>{{ r.createdAt|datetime('short') }}</td>
+                <td>{{ notes[r.note] ?? r.note }}</td>
+                <td>{{ names[r.memberId] ?? (r.memberId ? '#' ~ r.memberId : '—') }}</td>
+                <td class="thin nowrap">
+                    {% if r.json is not null or r.html is not null %}
+                        <a class="btn small" href="{{ revisionsUrl }}&rev={{ r.id }}">Compare</a>
+                        <a class="btn small" href="{{ editUrl }}&rev={{ r.id }}">Open</a>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4" class="light">None yet: the first save from here keeps one.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

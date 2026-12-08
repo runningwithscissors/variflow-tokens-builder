@@ -1,0 +1,55 @@
+{
+    "name": "bison-digital/craft-variflow-builder",
+    "description": "A page builder for Craft: sections, layouts and components your editors compose, on your design system (Variflow Tokens or a design file).",
+    "type": "craft-plugin",
+    "version": "1.0.0",
+    "keywords": [
+        "craft",
+        "cms",
+        "craftcms",
+        "craft-plugin",
+        "page builder",
+        "design tokens"
+    ],
+    "license": "proprietary",
+    "authors": [
+        {
+            "name": "Bison Digital",
+            "homepage": "https://bisondigital.com"
+        }
+    ],
+    "support": {
+        "docs": "https://gobison.digital/docs/variflow-builder-craft"
+    },
+    "require": {
+        "php": ">=8.2",
+        "craftcms/cms": "^5.0.0"
+    },
+    "suggest": {
+        "bison-digital/craft-variflow": "Variflow Tokens: design tokens as the source of Builder's schemes, styles, values, grid and motion. Without it, Builder uses templates/_sections/design.json."
+    },
+    "autoload": {
+        "psr-4": {
+            "BisonDigital\\VariflowBuilder\\Craft\\": "src/",
+            "BisonDigital\\VariflowBuilder\\Library\\": "lib/builder-library/"
+        }
+    },
+    "extra": {
+        "handle": "variflow-builder",
+        "name": "Variflow Builder",
+        "developer": "Bison Digital",
+        "developerUrl": "https://bisondigital.com",
+        "documentationUrl": "https://gobison.digital/docs/variflow-builder-craft",
+        "changelogUrl": "https://raw.githubusercontent.com/bison-digital/craft-variflow-builder/main/CHANGELOG.md",
+        "class": "BisonDigital\\VariflowBuilder\\Craft\\Plugin"
+    },
+    "config": {
+        "platform": {
+            "php": "8.2.0"
+        },
+        "allow-plugins": {
+            "yiisoft/yii2-composer": true,
+            "craftcms/plugin-installer": true
+        }
+    }
+}

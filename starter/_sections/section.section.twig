@@ -1,0 +1,5 @@
+{# Starter Section: a <section> in its scheme (vfb.attrs), with the spacing and accent the editor
+   picked. The layouts go at vfb.content, inside the container. #}
+<section class="sk-section" {{ vfb.attrs }}{% if vfb.field.anchor %} id="{{ vfb.field.anchor }}"{% endif %} style="padding-block: {{ vfb.appearance.space_above }} {{ vfb.appearance.space_below }}; --sk-accent: {{ vfb.appearance.accent }};">
+  <div data-vf-container="{{ vfb.container }}">{{ vfb.content }}</div>
+</section>

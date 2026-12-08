@@ -1,0 +1,77 @@
+{#
+ # Builder's user guide inside the CP (DocsController): the guide's nav, the page, previous and
+ # next. The page's HTML comes from craft-builder/docs/site/cp.json, built from the plugin's
+ # Markdown by tools/docs-site/build.php --guide=builder-craft, with its links rewritten to CP URLs.
+ # S3: Builder's own styles (EE's views/_docs_style.php, in Craft's colours), so the guide reads
+ # the same with or without Variflow Tokens.
+ #}
+{% extends '_layouts/cp' %}
+
+{% block content %}
+    {% css %}
+        .vfb-docs-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+        .vfb-docs-head p { margin: 0; }
+        .vfb-docs { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: start; }
+        @media (max-width: 960px) { .vfb-docs { grid-template-columns: minmax(0, 1fr); } }
+        .vfb-docs__nav { position: sticky; top: 16px; padding: 14px 16px; border: 1px solid var(--hairline-color, rgba(51, 64, 77, 0.1)); border-radius: var(--large-border-radius, 6px); }
+        .vfb-docs__nav ul { margin: 0 0 12px; padding: 0; list-style: none; }
+        .vfb-docs__nav li a { display: block; padding: 5px 8px; border-radius: 6px; color: var(--text-color, #3f4d5a); text-decoration: none; font-size: 13.5px; }
+        .vfb-docs__nav li a:hover { background: var(--gray-050, #f3f7fc); }
+        .vfb-docs__nav li a[aria-current='page'] { background: var(--gray-100, #e4edf6); color: var(--link-color, #0b69a3); font-weight: 600; }
+        .vfb-docs__group { margin: 4px 0 4px 8px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--light-text-color, #596673); }
+        .vfb-docs__pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--hairline-color, rgba(51, 64, 77, 0.1)); }
+        .vfb-prose { max-width: 820px; line-height: 1.6; }
+        .vfb-prose h2 { margin: 28px 0 10px; font-size: 20px; }
+        .vfb-prose h3 { margin: 22px 0 8px; font-size: 16px; }
+        .vfb-prose h4 { margin: 18px 0 6px; font-size: 14px; }
+        .vfb-prose > :first-child { margin-top: 0; }
+        .vfb-prose p, .vfb-prose ul, .vfb-prose ol { margin: 0 0 12px; }
+        .vfb-prose ul, .vfb-prose ol { padding-left: 22px; }
+        .vfb-prose ul > li { list-style-type: disc; }
+        .vfb-prose ol > li { list-style-type: decimal; }
+        .vfb-prose li + li { margin-top: 4px; }
+        .vfb-prose li > p { margin-bottom: 6px; }
+        .vfb-prose .anchor { display: none; }
+        {# Craft's CP collapses white space in pre; code blocks keep their lines. #}
+        .vfb-prose pre { margin: 0 0 14px; padding: 12px 14px; overflow-x: auto; border-radius: 8px; background: var(--gray-050, #f3f7fc); border: 1px solid var(--hairline-color, rgba(51, 64, 77, 0.1)); white-space: pre; }
+        .vfb-prose pre code { font-size: 12.5px; background: none; padding: 0; white-space: pre; }
+        .vfb-prose .table { margin: 0 0 14px; overflow-x: auto; }
+        .vfb-prose table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+        .vfb-prose th, .vfb-prose td { padding: 8px 10px; border-bottom: 1px solid var(--hairline-color, rgba(51, 64, 77, 0.1)); text-align: left; vertical-align: top; }
+        .vfb-prose th { background: var(--gray-050, #f3f7fc); font-weight: 600; }
+        .vfb-prose figure.shot { margin: 14px 0 18px; }
+        .vfb-prose figure.shot img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--hairline-color, rgba(51, 64, 77, 0.1)); }
+        .vfb-prose figcaption { margin-top: 6px; font-size: 12.5px; color: var(--light-text-color, #596673); }
+    {% endcss %}
+    <div data-vfb-docs>
+    {% if guide is null %}
+        <p>The guide isn't in this copy of the plugin. It's built into <code>docs/site/</code> by <code>php tools/docs-site/build.php --guide=builder-craft</code>, and is in every release.</p>
+    {% else %}
+        <div class="vfb-docs-head">
+            <p class="light">{{ page.desc ?? '' }}</p>
+            <span class="light smalltext">Guide for version {{ guide.version() }}</span>
+        </div>
+        <div class="vfb-docs">
+            <nav class="vfb-docs__nav" aria-label="Docs">
+                {% for group, slugs in guide.nav() %}
+                    <p class="vfb-docs__group">{{ group }}</p>
+                    <ul>
+                        {% for s in slugs %}
+                            <li><a href="{{ links[s] }}"{% if s == slug %} aria-current="page"{% endif %}>{{ guide.pages()[s].title ?? s }}</a></li>
+                        {% endfor %}
+                    </ul>
+                {% endfor %}
+            </nav>
+            <article class="vfb-docs__body">
+                <div class="vfb-prose">
+                    {{ html|raw }}
+                </div>
+                <nav class="vfb-docs__pager" aria-label="Previous and next page">
+                    {% if prev is not null %}<a href="{{ links[prev] }}">← {{ guide.pages()[prev].title ?? prev }}</a>{% else %}<span></span>{% endif %}
+                    {% if next is not null %}<a href="{{ links[next] }}">{{ guide.pages()[next].title ?? next }} →</a>{% endif %}
+                </nav>
+            </article>
+        </div>
+    {% endif %}
+    </div>
+{% endblock %}

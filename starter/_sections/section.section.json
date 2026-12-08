@@ -1,0 +1,72 @@
+{
+  "$comment": "Starter: general content. Any layout, any components.",
+  "name": "section",
+  "label": "Section",
+  "description": "A section of content in a scheme, laid out with any layout.",
+  "icon": "bars",
+  "version": 1,
+  "fields": [
+    {
+      "name": "anchor",
+      "label": "Anchor ID (for #links into this section)",
+      "type": "text",
+      "maxLength": 40
+    }
+  ],
+  "appearance": {
+    "look": {
+      "schemes": "all",
+      "default": "light"
+    },
+    "accent": {
+      "label": "Accent",
+      "group": "color.accent",
+      "type": "color",
+      "default": "color.accent.blue"
+    },
+    "space_above": {
+      "label": "Space above",
+      "group": "space",
+      "type": "dimension",
+      "default": "space.xl"
+    },
+    "space_below": {
+      "label": "Space below",
+      "group": "space",
+      "type": "dimension",
+      "default": "space.xl"
+    },
+    "container": {
+      "allowed": [
+        "default",
+        "wide",
+        "full"
+      ],
+      "default": "default"
+    },
+    "entrance": {
+      "allowed": "all",
+      "default": "none"
+    },
+    "stagger": {
+      "default": false
+    }
+  },
+  "presets": "all",
+  "content": "open",
+  "tree": [
+    {
+      "preset": "full",
+      "columns": [
+        [
+          {
+            "type": "heading"
+          },
+          {
+            "type": "text"
+          }
+        ]
+      ]
+    }
+  ]
+}

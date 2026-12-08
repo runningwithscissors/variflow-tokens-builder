@@ -1,0 +1,18 @@
+{# Builder › Patterns › Delete (BC5): EE's views/pattern_delete.php. #}
+{% extends '_layouts/cp' %}
+{% block content %}
+    <form method="post" accept-charset="UTF-8" data-vfb-pattern-delete>
+        {{ csrfInput() }}
+        {{ actionInput('variflow-builder/patterns/delete') }}
+        {{ hiddenInput('id', p.id) }}
+        {% if usage.pages > 0 %}
+            <p>Used on {{ usage.pages }} page(s), {{ usage.copies }} cop{{ usage.copies == 1 ? 'y' : 'ies' }} in all. Their copies stay on those pages, unchanged, and become open: with the pattern gone nothing holds them to it.</p>
+        {% else %}
+            <p>No page uses it.</p>
+        {% endif %}
+        <div class="buttons">
+            <button type="submit" class="btn submit">Delete {{ p.label }}</button>
+            <a class="btn" href="{{ cpUrl('variflow-builder/patterns') }}">Cancel</a>
+        </div>
+    </form>
+{% endblock %}

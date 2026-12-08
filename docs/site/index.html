@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variflow Builder for Craft documentation</title>
+<meta name="description" content="What Variflow Builder does in Craft, requirements, installing and getting started.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b0c58182">
+<script>try{var t=localStorage.getItem('vf-docs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="home">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Variflow Builder for Craft</span><span class="ver">1.0.0</span></a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs" aria-controls="results" aria-expanded="false">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <button class="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+
+<div class="wrap">
+  <nav id="nav" class="nav" aria-label="Documentation">
+    <p class="nav-group">Start</p>
+    <ul>
+      <li><a href="index.html" aria-current="page">Introduction</a></li>
+      <li><a href="editing.html">Editing pages</a></li>
+    </ul>
+    <p class="nav-group">Developers</p>
+    <ul>
+      <li><a href="parts.html">Parts</a></li>
+      <li><a href="pages.html">Pages</a></li>
+      <li><a href="without-tokens.html">Without Variflow Tokens</a></li>
+      <li><a href="byo-css.html">Bring your own CSS</a></li>
+      <li><a href="verify.html">Verifying parts</a></li>
+    </ul>
+    <p class="nav-group">Reference</p>
+    <ul>
+      <li><a href="changelog.html">Changelog</a></li>
+      <li><a href="license.html">Licence</a></li>
+    </ul>
+  </nav>
+
+  <main id="content" class="content">
+    <section class="hero">
+      <img src="assets/icon.svg" alt="" width="64" height="64">
+      <div>
+        <h1>Variflow Builder for Craft</h1>
+        <p class="lede">A page builder for Craft CMS: editors compose pages from parts you write in Twig, styled only by the choices you allow, with or without Variflow Tokens.</p>
+        <p class="cta"><a class="btn primary" href="parts.html">Write parts</a><a class="btn" href="editing.html">Edit pages</a></p>
+      </div>
+    </section>
+    <ul class="cards">
+      <li><a href="editing.html"><strong>Editing pages</strong><span>The page editor: adding, moving, appearance, locks, patterns, the live canvas and saving.</span></a></li>
+      <li><a href="parts.html"><strong>Parts</strong><span>templates/_sections, every schema key, Twig partials, and editing parts in the control panel.</span></a></li>
+      <li><a href="pages.html"><strong>Pages</strong><span>The Variflow Builder field, the page tree, Twig output and every partial variable.</span></a></li>
+      <li><a href="without-tokens.html"><strong>Without Variflow Tokens</strong><span>design.json, Variflow Builder › Design, the starter kit, Builder&#039;s stylesheet functions, and moving to Variflow Tokens later.</span></a></li>
+      <li><a href="byo-css.html"><strong>Bring your own CSS</strong><span>Styling parts with plain CSS or a framework: the hooks, the layer order, and recipes.</span></a></li>
+      <li><a href="verify.html"><strong>Verifying parts</strong><span>variflow-builder/verify: the checks, options, exit codes and JSON.</span></a></li>
+      <li><a href="changelog.html"><strong>Changelog</strong><span>What changed in each version.</span></a></li>
+      <li><a href="license.html"><strong>Licence</strong><span>The Craft License.</span></a></li>
+    </ul>
+    <article class="prose">
+<p>Variflow Builder is a page builder for Craft CMS 5 from Bison Digital. Editors compose pages from
+<strong>parts</strong> you write as files in the site's repo (section shells, components and patterns), and
+every design choice they make is one you allowed: a scheme, a step from a group of values, a
+component style. There are no free colours, sizes or fonts.</p>
+<p>Builder works <strong>with or without Variflow Tokens</strong>. With Tokens for Craft (1.0 or later), those
+choices come from your token build, read through Tokens' Integration API. Without it, they come
+from a small file of your own, <code>design.json</code>, edited on <strong>Variflow Builder › Design</strong>, and a
+starter kit gets a site going in one command (<a href="without-tokens.html">Without Variflow Tokens</a>).</p>
+<p><strong>1.0.0</strong> is the first release for Craft. It does what Variflow Builder 1.3 for ExpressionEngine
+does, with Twig partials, a Craft field, and Craft's control panel, permissions and preview. The
+parts' JSON schemas and <code>design.json</code> are the same files in both editions.</p>
+<h2 id="whats-in-it"><a class="anchor" href="#whats-in-it" aria-hidden="true">#</a>What's in it</h2>
+<ul>
+<li>The <a href="parts.html">parts format</a>: JSON schemas with a Twig partial each, in
+<code>templates/_sections/</code>.</li>
+<li><a href="verify.html"><code>variflow-builder/verify</code></a>: checks every part against its schema rules and the live
+token build (or <code>design.json</code>), reporting each problem with its file and line. Use it in deploy scripts.</li>
+<li><strong>Variflow Builder › Parts</strong> in the control panel: every section, component and pattern with
+its files and problems, and a <strong>Verify</strong> button. Sections and components can be
+<a href="parts.html#editing-parts-in-the-control-panel">edited there</a> too: settings and Twig template,
+checked before they're saved, with revisions.</li>
+<li>The <strong>Variflow Builder</strong> field (<a href="pages.html">Pages</a>): an entry's page, stored as a tree of your
+parts (never HTML), checked when it's saved and rendered with your partials by
+<code>{{ entry.myField }}</code>. With Tokens, its usage, build guard, renames, remaps and Undo cover the
+token references in it. It works in Matrix fields and in GraphQL
+(<a href="pages.html#graphql">Pages</a>).</li>
+<li>The page editor (<a href="editing.html">Editing pages</a>): full screen over the entry's edit page, with a
+Library of what fits and of your design choices, the live page in the centre (your templates
+through Craft's preview, on desktop, tablet and phone, with selection, editing in place and a
+grid overlay) or Plan (the page as an outline you drag items and tokens around in), and an
+inspector with Variflow Tokens' pickers (or Builder's own, drawn from <code>design.json</code>). Locked pattern copies offer only what their lock
+allows. Everything works from the keyboard; Craft's own Save saves the page.</li>
+<li><strong>Saved patterns</strong> (<a href="parts.html#saved-patterns">Parts</a>, <a href="editing.html#saving-a-pattern">Editing pages</a>):
+users with <strong>Save patterns</strong> save a section, or items in a column, as a pattern from the
+editor; <strong>Variflow Builder › Saved patterns</strong> manages them; <code>variflow-builder/export-pattern</code> writes
+one to a file for version control (<a href="verify.html#exporting-a-saved-pattern">Verifying parts</a>).
+Where a field allows it, editors can detach a locked copy.</li>
+<li><strong>Per field</strong> (<a href="pages.html#components-and-layouts-per-field">Pages</a>): which components and
+layouts editors may use, and <a href="pages.html#limits-per-page">limits per page</a>.</li>
+<li><strong>The Library</strong> (<a href="parts.html#library-groups">Parts</a>): groups, <a href="parts.html#thumbnails">thumbnails</a>
+and <a href="parts.html#your-own-icons">your own icons</a>.</li>
+<li><strong>Swap columns</strong> (<a href="editing.html#swapping-sides">Editing pages</a>): mirror a two-column layout in
+one step; <strong>Reverse columns</strong> for three or more.</li>
+<li><strong>Motion</strong> (<a href="editing.html#motion">Editing pages</a>, <a href="parts.html#motion">Parts</a>): an <strong>Entrance</strong> for a
+section, layout or component, a <strong>Hover</strong> effect for a card or button, and <strong>Stagger</strong> for a
+section's or list's items, all from the token file's named motion presets (or <code>design.json</code>'s).</li>
+<li><strong>Without Variflow Tokens</strong> (<a href="without-tokens.html">Without Variflow Tokens</a>): schemes, component
+styles, groups of values, the grid and motion from <code>templates/_sections/design.json</code>;
+<strong>Variflow Builder › Design</strong> to edit it, with schemes made from a brand colour (AA contrast
+checked), a spacing-scale maker and motion previews; <code>{{ variflowBuilderCss() }}</code> for the
+design's variables, the layouts and motion; and a starter kit,
+<code>php craft variflow-builder/starter</code>.</li>
+<li><strong>Variflow Builder › Docs</strong> in the control panel: this guide, offline, for anyone with access to
+Variflow Builder.</li>
+</ul>
+<h2 id="requirements"><a class="anchor" href="#requirements" aria-hidden="true">#</a>Requirements</h2>
+<ul>
+<li>Craft CMS 5.0 or later, PHP 8.2 or later.</li>
+<li>Nothing else: without Variflow Tokens, Builder uses <code>design.json</code>
+(<a href="without-tokens.html">Without Variflow Tokens</a>).</li>
+<li>With Variflow Tokens for Craft, version 1.0 or later, installed and enabled, with a live build
+for the primary site. Builder refuses to install on a disabled, older or unbuilt Tokens and
+says why. Layouts need a grid in the token file.</li>
+<li>For rich text fields in parts: Craft's CKEditor plugin (<code>craftcms/ckeditor</code>), if you want a
+rich text editor. Builder uses it when it's installed and enabled; without it, a rich text
+field is a plain textarea. Builder doesn't require it.</li>
+</ul>
+<h2 id="installing"><a class="anchor" href="#installing" aria-hidden="true">#</a>Installing</h2>
+<ol>
+<li>
+<p>Install the plugin from the Plugin Store (<strong>Settings › Plugins</strong>, or the <strong>Plugin Store</strong> in
+the control panel), or with Composer:</p>
+<pre><code class="language-sh">composer require bison-digital/craft-variflow-builder
+php craft plugin/install variflow-builder
+</code></pre>
+</li>
+<li>
+<p>Check the parts (there are none yet, which is fine):</p>
+<pre><code class="language-sh">php craft variflow-builder/verify
+</code></pre>
+</li>
+</ol>
+<p>Without Variflow Tokens, the starter kit is the quickest way in: <code>php craft variflow-builder/starter</code> (<a href="without-tokens.html#the-quickest-start-the-starter-kit">Without Variflow Tokens</a>).</p>
+<p><strong>Variflow Builder</strong> is now in the control panel's nav, with <strong>Parts</strong>, <strong>Saved patterns</strong>,
+<strong>Design</strong> (without Tokens) and <strong>Docs</strong>. People who aren't admins need the plugin's permissions
+first: see <a href="#who-can-do-what">Who can do what</a>.</p>
+<p><strong>Updating:</strong> update with Composer (or the Plugin Store), then run <code>php craft up</code> (or apply the
+pending migrations in the control panel). Pages and parts need no changes.</p>
+<h2 id="the-config-file"><a class="anchor" href="#the-config-file" aria-hidden="true">#</a>The config file</h2>
+<p>Five settings, all optional, live in <code>config/variflow-builder.php</code>. Builder has no Settings page:
+they come from this file only.</p>
+<pre><code class="language-php">&lt;?php
+
+return [
+    'maxDepth' =&gt; 3,
+    'spacing' =&gt; 'space',
+    'jsonEditor' =&gt; false,
+    'saveWithProblems' =&gt; false,
+    'cpEditing' =&gt; null,
+];
+</code></pre>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>maxDepth</code></td>
+<td><code>3</code></td>
+<td>How many levels layouts may nest (a section's own layouts are level 1): what <a href="verify.html">verify</a> checks patterns against, and a new field's <strong>Layout depth</strong>. Each field can set its own (up to 6).</td>
+</tr>
+<tr>
+<td><code>spacing</code></td>
+<td><code>'space'</code></td>
+<td>The token group (or <code>design.json</code> group) behind every component's <strong>Space above</strong> and <strong>Space below</strong> (<a href="parts.html#space-above-and-space-below">Parts</a>). <code>false</code> turns them off (so do <code>''</code> and <code>'n'</code>).</td>
+</tr>
+<tr>
+<td><code>jsonEditor</code></td>
+<td><code>false</code></td>
+<td><code>true</code> adds <strong>Edit JSON</strong> to the page editor, for developers (<a href="editing.html#for-developers">Editing pages</a>).</td>
+</tr>
+<tr>
+<td><code>saveWithProblems</code></td>
+<td><code>false</code></td>
+<td><code>true</code> makes every Builder field save pages with content problems instead of refusing them, whatever its own setting, for development sites (<a href="pages.html#content-and-integrity-problems">Pages</a>). Integrity problems are still refused.</td>
+</tr>
+<tr>
+<td><code>cpEditing</code></td>
+<td>follows <code>allowAdminChanges</code></td>
+<td>Editing parts on <strong>Variflow Builder › Parts</strong>, and <code>design.json</code> on <strong>Variflow Builder › Design</strong>. Unset, it's on where Craft's <code>allowAdminChanges</code> is on and off where it's off (production, usually). <code>false</code> turns it off everywhere; <code>true</code> turns it on even with admin changes off (<a href="parts.html#editing-parts-in-the-control-panel">Parts</a>).</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="getting-started"><a class="anchor" href="#getting-started" aria-hidden="true">#</a>Getting started</h2>
+<ol>
+<li><strong>Parts.</strong> Write your first parts in <code>templates/_sections/</code> (<a href="parts.html">Parts</a>): a section
+shell, a component or two, and a section pattern to start pages from, or start from the
+starter kit (<code>php craft variflow-builder/starter</code>). Without Tokens, add <code>design.json</code> there
+too, or make it on Variflow Builder › Design (<a href="without-tokens.html">Without Variflow Tokens</a>).
+Run <code>php craft variflow-builder/verify</code> until it's clean.</li>
+<li><strong>The field.</strong> In <strong>Settings › Fields</strong>, add a <strong>Variflow Builder</strong> field, put it in an entry
+type's field layout (<a href="pages.html#the-builder-field">Pages</a>), and give an entry a page: <strong>Edit the
+page</strong> on the entry's edit page (<a href="editing.html">Editing pages</a>).</li>
+<li><strong>The template.</strong> Output <code>{{ entry.myField }}</code> in the entry's template, with
+<code>{{ variflowBuilderCss() }}</code> in the <code>&lt;head&gt;</code> (with Tokens, Tokens' <code>{{ variflowCss() }}</code> and
+<code>{{ variflowMotionCss() }}</code> beside it) (<a href="pages.html#in-your-templates">Pages</a>). For the live canvas, the entry's section needs
+a URI format or a preview target.</li>
+<li><strong>Your CSS.</strong> Style the parts with your own CSS or a framework: Tailwind, Bootstrap and others
+(<a href="byo-css.html">Bring your own CSS</a>).</li>
+</ol>
+<h2 id="who-can-do-what"><a class="anchor" href="#who-can-do-what" aria-hidden="true">#</a>Who can do what</h2>
+<p>Builder's permissions are under <strong>Variflow Builder</strong> in a user group's (or user's) permissions.
+Admins have them all.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>Lets you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Access Variflow Builder</strong></td>
+<td>Craft's own permission for a plugin's section (under <strong>General</strong>): Builder in the nav. Every Builder page needs it.</td>
+</tr>
+<tr>
+<td><strong>View parts and verify them</strong></td>
+<td>Open <strong>Variflow Builder › Parts</strong>: every part, its problems, <strong>Verify</strong>, and each part's files read-only; and, without Tokens, <strong>Variflow Builder › Design</strong> read-only.</td>
+</tr>
+<tr>
+<td>↳ <strong>Edit parts (their settings and Twig templates)</strong></td>
+<td>Change a section or component on Builder › Parts, and restore a revision; without Tokens, edit <code>design.json</code> on Builder › Design.</td>
+</tr>
+<tr>
+<td>↳ <strong>Create parts</strong></td>
+<td><strong>New part</strong>, and bring back a deleted part.</td>
+</tr>
+<tr>
+<td>↳ <strong>Delete parts</strong></td>
+<td>Delete a section or component.</td>
+</tr>
+<tr>
+<td><strong>Save patterns from the page editor, and manage them</strong></td>
+<td><strong>Save as pattern</strong> in the editor, and <strong>Variflow Builder › Saved patterns</strong> (edit, Edit tree, delete).</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Editing pages</strong> needs no Builder permission: anyone who can save an entry can edit its
+Builder field. The editor's requests check that you may save that entry. Choosing images
+follows Craft's asset permissions (uploading needs permission to save assets in a volume), and
+picking entries offers only entries you can view.</li>
+<li><strong>Editing parts</strong> is also off wherever Craft's <code>allowAdminChanges</code> is off, unless
+<code>config/variflow-builder.php</code> sets <code>cpEditing</code> (<a href="#the-config-file">above</a>): parts are template
+code, which a production site usually gets from a deploy.</li>
+<li><strong>Multi-site:</strong> saved patterns belong to a site. On a multi-site install, Builder › Saved patterns
+(its Edit, Edit tree and Delete) and the Thumbnail control also need Craft's <strong>Edit site</strong>
+permission for the pattern's site.</li>
+<li><strong>Craft Solo</strong> has one account, an admin, so it can do everything.</li>
+</ul>
+<p>Every action checks its permission on the server, not only by hiding buttons.</p>
+<h2 id="uninstalling"><a class="anchor" href="#uninstalling" aria-hidden="true">#</a>Uninstalling</h2>
+<p>Uninstall in <strong>Settings › Plugins</strong> (or <code>php craft plugin/uninstall variflow-builder</code>). Builder
+drops its two tables: the patterns saved in the editor, and part revisions. <strong>Export the saved
+patterns you want to keep first</strong> (<code>variflow-builder/export-pattern</code>): copies on pages keep
+working from a pattern file of the same name. Your part files in <code>templates/_sections/</code> stay
+where they are, and Craft keeps the Builder fields' content. Take <code>{{ entry.myField }}</code> out of
+your templates before you uninstall: without Builder there's nothing to render the page.</p>
+<h2 id="licensing"><a class="anchor" href="#licensing" aria-hidden="true">#</a>Licensing</h2>
+<p>Variflow Builder is a commercial plugin, licensed through the Craft Plugin Store. Buy it there,
+and Craft handles the licence like any other plugin's. Nothing in Builder checks a licence or
+counts down a trial: every page, command and template works the same on every site. Variflow
+Tokens, if you use it, needs its own licence.</p>
+<p>The full terms are in <a href="license.html">LICENSE.md</a>. The page editor uses Lit.</p>
+<h2 id="the-guide"><a class="anchor" href="#the-guide" aria-hidden="true">#</a>The guide</h2>
+<ol>
+<li><a href="parts.html">Parts</a>: the folder, the schema format, sections, components, patterns, trees and
+partials, and editing parts in the control panel.</li>
+<li><a href="pages.html">Pages</a>: the Builder field and its settings, what's checked on save, the tree, and
+the Twig for pages and partials.</li>
+<li><a href="editing.html">Editing pages</a>: the page editor, for editors.</li>
+<li><a href="without-tokens.html">Without Variflow Tokens</a>: <code>design.json</code>, Variflow Builder › Design, the
+starter kit and Builder's stylesheet functions.</li>
+<li><a href="verify.html">Verifying parts</a>: <code>variflow-builder/verify</code> and <code>variflow-builder/export-pattern</code>.</li>
+<li><a href="byo-css.html">Bring your own CSS</a>: styling parts with plain CSS or a framework.</li>
+</ol>
+<h2 id="support"><a class="anchor" href="#support" aria-hidden="true">#</a>Support</h2>
+<ul>
+<li>This guide online:
+<a href="https://gobison.digital/docs/variflow-builder-craft">gobison.digital/docs/variflow-builder-craft</a>.
+Variflow Tokens for Craft's guide is at
+<a href="https://gobison.digital/docs/variflow-tokens-craft">gobison.digital/docs/variflow-tokens-craft</a>.</li>
+<li>Help and questions: <a href="https://gobison.digital/support">gobison.digital/support</a> or
+<a href="mailto:jon@gobison.digital">jon@gobison.digital</a>.</li>
+<li>Version history: <a href="changelog.html">CHANGELOG.md</a>.</li>
+<li>Before you ask for help, run <code>php craft variflow-builder/verify</code> and include its output.</li>
+</ul>
+<p>Variflow Builder is made by Bison Digital.</p>
+    </article>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="next" href="editing.html"><span>Next</span>Editing pages</a>
+    </nav>
+    <footer class="foot">Variflow Builder for Craft 1.0.0 · This guide is also in the plugin’s <code>docs/</code> folder as Markdown.</footer>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li class="l2"><a href="#whats-in-it">What's in it</a></li>
+      <li class="l2"><a href="#requirements">Requirements</a></li>
+      <li class="l2"><a href="#installing">Installing</a></li>
+      <li class="l2"><a href="#the-config-file">The config file</a></li>
+      <li class="l2"><a href="#getting-started">Getting started</a></li>
+      <li class="l2"><a href="#who-can-do-what">Who can do what</a></li>
+      <li class="l2"><a href="#uninstalling">Uninstalling</a></li>
+      <li class="l2"><a href="#licensing">Licensing</a></li>
+      <li class="l2"><a href="#the-guide">The guide</a></li>
+      <li class="l2"><a href="#support">Support</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="assets/search-index.js?v=5752ed74"></script>
+<script src="assets/site.js?v=7e8165d6"></script>
+</body>
+</html>

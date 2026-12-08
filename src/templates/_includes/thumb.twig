@@ -1,0 +1,18 @@
+{#
+ # The Thumbnail control (services\ThumbnailControl::options() as thumb), inside a form: the
+ # editor bundle's <vfb-thumb-field> draws Upload, Choose file and From Assets into the hidden
+ # `thumbnail` input; `thumbnail_changed` says it was used. Without the bundle the reference
+ # (an asset ID, asset:<name>, or a URL) can be typed.
+ #}
+<div class="field" data-vfb-thumb-panel>
+    <div class="heading"><label for="vfb-thumbnail-ref">Thumbnail</label></div>
+    <div class="vfb-thumb" data-vfb-thumb="{{ thumb|json_encode }}">
+        {{ hiddenInput('thumbnail_changed', '0', {'data-vfb-thumb-changed': true}) }}
+        <div data-vfb-thumb-fallback>
+            <input type="text" class="text code" id="vfb-thumbnail-ref" name="thumbnail" value="{{ thumb.value ?? '' }}" data-vfb-thumb-value
+                oninput="this.form.elements.thumbnail_changed.value = '1'" placeholder="123">
+            {% if not thumb.bundle %}<p class="light">The editor’s scripts are missing: run tools/build.php after building the components.</p>{% endif %}
+        </div>
+        <p class="light">The image the editor’s Library shows for this pattern (16:9 reads best).</p>
+    </div>
+</div>

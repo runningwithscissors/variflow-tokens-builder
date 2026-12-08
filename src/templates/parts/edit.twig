@@ -1,0 +1,79 @@
+{#
+ # Builder › Parts › Edit (BC5, EE's views/part_edit.php): a section's or component's settings
+ # (<name>.<kind>.json) and Twig template (<name>.<kind>.twig). Check runs verify's checks on the
+ # draft without writing; Save writes it when nothing blocks, with a revision kept.
+ #}
+{% extends '_layouts/cp' %}
+{% import '_includes/forms' as forms %}
+{% set readOnly = refusal is not null %}
+{% block content %}
+    {% if notice %}
+        <div class="{{ notice[0] == 'error' ? 'error' : 'readable' }}" role="{{ notice[0] == 'error' ? 'alert' : 'status' }}" data-vfb-part-notice style="margin-bottom: 16px">
+            <p><strong>{{ notice[1] }}</strong></p>
+        </div>
+    {% endif %}
+    {% if refusal %}<p class="warning with-icon" data-vfb-part-refusal>{{ refusal }}</p>{% endif %}
+    {% if result %}
+        <div data-vfb-part-result style="margin-bottom: 16px">
+            <p><strong>{{ result.headline }}</strong>{% if liveSkipped %} <span class="light">(Only the structural checks ran: Variflow Tokens has no live build for this site.)</span>{% endif %}</p>
+            {% if result.issues is not empty %}
+                <ul>
+                {% for i in result.issues %}
+                    <li style="border-left: 3px solid {{ i.severity == 'error' ? 'var(--error-color, #cf1124)' : 'var(--warning-color, #e5a43b)' }}; padding-left: 8px; margin-bottom: 4px">
+                        {{ i.message }}
+                        <span class="light">({{ i.file ?? '' }}{% if i.line %}:{{ i.line }}{% endif %}{% if i.elsewhere %}, in another file this change affects{% endif %})</span>
+                    </li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    {% endif %}
+    {% if conflict %}
+        <h2>What changed on disk</h2>
+        <h3>{{ draft.jsonFile() }}</h3>
+        {% include 'variflow-builder/parts/_diff' with {hunks: conflict.json} only %}
+        <h3>{{ draft.htmlFile() }}</h3>
+        {% include 'variflow-builder/parts/_diff' with {hunks: conflict.html} only %}
+    {% endif %}
+    <form method="post" accept-charset="UTF-8" action="{{ action }}" data-vfb-part-form>
+        {{ csrfInput() }}
+        {{ hiddenInput('expected', expected) }}
+        <div class="field">
+            <div class="heading"><label for="vfb-schema">Settings <code class="light">{{ draft.jsonFile() }}</code></label></div>
+            <div class="instructions"><p>Its label, fields and appearance options (the same JSON as Builder for ExpressionEngine’s parts).</p></div>
+            <textarea class="text code fullwidth" id="vfb-schema" name="schema" rows="22" spellcheck="false" {{ readOnly ? 'readonly' }}>{{ draft.json }}</textarea>
+        </div>
+        <div class="field">
+            <div class="heading"><label for="vfb-partial">Template <code class="light">{{ draft.htmlFile() }}</code></label></div>
+            <div class="instructions"><p>Twig, with Builder’s values: <code>{{ '{{ vfb.attrs }}' }}</code> on the outer element, <code>{{ '{{ vfb.field.<name> }}' }}</code>, and <code>{{ '{{ vfb.content }}' }}</code> in a section.</p></div>
+            <textarea class="text code fullwidth" id="vfb-partial" name="partial" rows="16" spellcheck="false" {{ readOnly ? 'readonly' }}>{{ draft.html }}</textarea>
+        </div>
+        {% if thumb %}{% include 'variflow-builder/_includes/thumb' with {thumb: thumb} only %}{% endif %}
+        {% if not readOnly %}
+            <div class="buttons">
+                <button type="submit" class="btn submit" name="do" value="save" data-vfb-part-save>{{ creating ? 'Create' : 'Save' }}</button>
+                <button type="submit" class="btn" name="do" value="check" data-vfb-part-check>Check</button>
+            </div>
+        {% endif %}
+    </form>
+{% endblock %}
+{% block details %}
+    <div class="meta read-only" data-vfb-part-summary>
+        {% if summary %}
+            <div class="data"><h5 class="heading">Kind</h5><div class="value">{{ summary.kind }}</div></div>
+            <div class="data"><h5 class="heading">Version</h5><div class="value">{{ summary.version }}</div></div>
+            <div class="data"><h5 class="heading">Fields</h5><div class="value">{{ summary.fields|map(f => f.name)|join(', ') ?: '—' }}</div></div>
+            <div class="data"><h5 class="heading">Appearance</h5><div class="value">{{ summary.appearance|map(a => a.name)|join(', ') ?: '—' }}</div></div>
+        {% else %}
+            <div class="data"><div class="value light">Not on disk yet.</div></div>
+        {% endif %}
+    </div>
+    <div class="meta read-only">
+        <div class="data"><h5 class="heading">Used on</h5><div class="value" data-vfb-part-usage="{{ usage|length }}">{{ usage|length }} page{{ usage|length == 1 ? '' : 's' }}</div></div>
+        {% for u in usage|slice(0, 10) %}<div class="data"><div class="value">{% if u.url %}<a href="{{ u.url }}">{{ u.title }}</a>{% else %}{{ u.title }}{% endif %} <span class="light">· {{ u.count }} use{{ u.count == 1 ? '' : 's' }}</span></div></div>{% endfor %}
+        {% if not creating %}
+            <div class="data"><div class="value"><a href="{{ revisionsUrl }}">Revisions ({{ revisions }})</a></div></div>
+            {% if canDelete %}<div class="data"><div class="value"><a class="error" href="{{ deleteUrl }}">Delete this part</a></div></div>{% endif %}
+        {% endif %}
+    </div>
+{% endblock %}

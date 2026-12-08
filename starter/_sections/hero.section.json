@@ -1,0 +1,92 @@
+{
+  "$comment": "Starter: the top of a page. A big heading, a line of text and buttons, over an optional background photo.",
+  "name": "hero",
+  "label": "Hero",
+  "description": "The top of a page: a big heading and buttons, over an optional photo.",
+  "icon": "image",
+  "version": 1,
+  "fields": [
+    {
+      "name": "background",
+      "label": "Background photo (optional)",
+      "type": "image",
+      "directories": "all",
+      "instructions": "Shown behind the content, darkened so the text stays readable."
+    }
+  ],
+  "appearance": {
+    "look": {
+      "schemes": "all",
+      "default": "dark"
+    },
+    "accent": {
+      "label": "Accent",
+      "group": "color.accent",
+      "type": "color",
+      "default": "color.accent.blue"
+    },
+    "space_above": {
+      "label": "Space above",
+      "group": "space",
+      "type": "dimension",
+      "default": "space.2xl"
+    },
+    "space_below": {
+      "label": "Space below",
+      "group": "space",
+      "type": "dimension",
+      "default": "space.2xl"
+    },
+    "container": {
+      "allowed": [
+        "default",
+        "wide"
+      ],
+      "default": "default"
+    },
+    "entrance": {
+      "allowed": "all",
+      "default": "rise"
+    }
+  },
+  "presets": [
+    "full",
+    "8/4",
+    "6/6"
+  ],
+  "content": "open",
+  "tree": [
+    {
+      "preset": "full",
+      "columns": [
+        [
+          {
+            "type": "heading",
+            "fields": {
+              "level": "h1"
+            }
+          },
+          {
+            "type": "text",
+            "fields": {
+              "size": "lead"
+            }
+          },
+          {
+            "type": "buttons",
+            "children": [
+              {
+                "type": "button",
+                "variant": "button:primary"
+              },
+              {
+                "type": "button",
+                "variant": "button:secondary"
+              }
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}

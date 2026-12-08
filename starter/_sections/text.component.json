@@ -1,0 +1,21 @@
+{
+  "name": "text",
+  "label": "Text",
+  "description": "A paragraph or two of text, with links and lists.",
+  "icon": "paragraph",
+  "version": 1,
+  "fields": [
+    { "name": "body", "label": "Text", "type": "richtext", "toolbar": "basic", "inline": true },
+    {
+      "name": "size",
+      "label": "Size",
+      "type": "select",
+      "default": "body",
+      "options": [
+        { "value": "body", "label": "Body" },
+        { "value": "lead", "label": "Lead (larger)" },
+        { "value": "small", "label": "Small print" }
+      ]
+    }
+  ]
+}

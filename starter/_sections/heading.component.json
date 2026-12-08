@@ -1,0 +1,22 @@
+{
+  "name": "heading",
+  "label": "Heading",
+  "description": "A heading, with an optional eyebrow above it.",
+  "icon": "heading",
+  "version": 1,
+  "fields": [
+    { "name": "eyebrow", "label": "Eyebrow", "type": "text", "maxLength": 80, "inline": true },
+    { "name": "text", "label": "Heading", "type": "text", "required": true, "maxLength": 160, "inline": true },
+    {
+      "name": "level",
+      "label": "Level",
+      "type": "select",
+      "default": "h2",
+      "options": [
+        { "value": "h1", "label": "Page title (h1)" },
+        { "value": "h2", "label": "Section (h2)" },
+        { "value": "h3", "label": "Sub-section (h3)" }
+      ]
+    }
+  ]
+}

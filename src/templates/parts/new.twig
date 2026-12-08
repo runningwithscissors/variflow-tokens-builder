@@ -1,0 +1,15 @@
+{# Builder › Parts › New part (BC5, EE's views/part_new.php): kind, name, label and a starting point. #}
+{% extends '_layouts/cp' %}
+{% import '_includes/forms' as forms %}
+{% block content %}
+    {% if refusal %}<p class="warning with-icon">{{ refusal }}</p>{% endif %}
+    <form method="post" accept-charset="UTF-8" data-vfb-part-new>
+        {{ csrfInput() }}
+        {{ forms.radioGroupField({label: 'Kind', name: 'kind', value: values.kind, options: [{label: 'Section (a shell: layouts go in it)', value: 'section'}, {label: 'Component (an item in a column)', value: 'component'}], errors: errors.kind is defined ? [errors.kind] : null}) }}
+        {{ forms.textField({label: 'Name', id: 'name', name: 'name', value: values.name, code: true, maxlength: 64, required: true, instructions: 'Lowercase letters, digits and underscores; it names the files (<name>.<kind>.json and .twig).', errors: errors.name is defined ? [errors.name] : null}) }}
+        {{ forms.textField({label: 'Label', id: 'label', name: 'label', value: values.label, maxlength: 100, instructions: 'What editors see in the Library.'}) }}
+        {% set startOptions = [{label: 'A small working one', value: 'blank'}]|merge(sources|map((label, key) => {label: 'A copy of ' ~ label, value: key})|values) %}
+        {{ forms.selectField({label: 'Start from', id: 'start', name: 'start', value: values.start, options: startOptions, errors: errors.start is defined ? [errors.start] : null}) }}
+        {% if not refusal %}<div class="buttons"><button type="submit" class="btn submit">Continue</button></div>{% endif %}
+    </form>
+{% endblock %}

@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editing pages · Variflow Builder for Craft</title>
+<meta name="description" content="The page editor: adding, moving, appearance, locks, patterns, the live canvas and saving.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b0c58182">
+<script>try{var t=localStorage.getItem('vf-docs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Variflow Builder for Craft</span><span class="ver">1.0.0</span></a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs" aria-controls="results" aria-expanded="false">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <button class="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+
+<div class="wrap">
+  <nav id="nav" class="nav" aria-label="Documentation">
+    <p class="nav-group">Start</p>
+    <ul>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="editing.html" aria-current="page">Editing pages</a></li>
+    </ul>
+    <p class="nav-group">Developers</p>
+    <ul>
+      <li><a href="parts.html">Parts</a></li>
+      <li><a href="pages.html">Pages</a></li>
+      <li><a href="without-tokens.html">Without Variflow Tokens</a></li>
+      <li><a href="byo-css.html">Bring your own CSS</a></li>
+      <li><a href="verify.html">Verifying parts</a></li>
+    </ul>
+    <p class="nav-group">Reference</p>
+    <ul>
+      <li><a href="changelog.html">Changelog</a></li>
+      <li><a href="license.html">Licence</a></li>
+    </ul>
+  </nav>
+
+  <main id="content" class="content">
+    <h1>Editing pages</h1>
+    <article class="prose">
+<p>A page built with Variflow Builder lives in one field of an entry. You edit it in the page editor,
+which opens over the entry's edit page, and you save it with the entry's own <strong>Save</strong> button, so
+drafts, revisions, sites and permissions work exactly as they do for any other field.</p>
+<p>Everything in the editor works from the keyboard, and every action is announced to screen
+readers.</p>
+<h2 id="opening-the-editor"><a class="anchor" href="#opening-the-editor" aria-hidden="true">#</a>Opening the editor</h2>
+<p>The Builder field on the entry's edit page shows one button, <strong>Edit the page</strong>, and how many
+sections the page has. Choose it to open the editor full-screen. (If the editor can't open, the
+field says why instead.)</p>
+<ul>
+<li><strong>An empty page</strong> opens on a start prompt (below). Pick something to begin.</li>
+<li><strong>Close</strong> the editor with <strong>Done</strong>, or with <strong>Escape</strong> (it asks first if you've changed
+anything). Your changes stay in the entry's form, and Craft keeps them in a draft as it does any
+other field's, until you save the entry.</li>
+<li><strong>Preview</strong> closes the editor and opens Craft's own Preview for the entry, if its section has
+a preview target. You rarely need it: the editor's centre already shows the page with your
+unsaved changes.</li>
+</ul>
+<h3 id="the-start-prompt"><a class="anchor" href="#the-start-prompt" aria-hidden="true">#</a>The start prompt</h3>
+<p>A new page (a Builder field with nothing in it yet) opens on <strong>Start this page</strong> instead of an
+empty canvas:</p>
+<ul>
+<li>up to six of the field's <strong>section patterns</strong>, the ones this section's entries use most first
+(then the order your developer listed them), each a card with its icon, name and description;</li>
+<li><strong>Blank section</strong>, if the field allows sections that don't come from a pattern: the field's
+default section (or its first), empty, to lay out yourself;</li>
+<li><strong>Browse all patterns</strong>, which opens the Library's <strong>Patterns</strong> tab;</li>
+<li><strong>Start with an empty page</strong>, which closes the prompt and leaves Plan's empty page with
+<strong>+ Add section</strong>.</li>
+</ul>
+<p>Choosing a card adds it and closes the prompt, as one step you can undo (undoing it leaves the
+empty page, not the prompt).</p>
+<h2 id="the-editor"><a class="anchor" href="#the-editor" aria-hidden="true">#</a>The editor</h2>
+<p>The editor has three columns. <strong>F6</strong> moves to the next one, <strong>Shift+F6</strong> to the previous one.</p>
+<ul>
+<li><strong>Left: the Library.</strong> What you can add and your site's design tokens, on three tabs:
+<strong>Components</strong> (blank sections, components and layouts), <strong>Patterns</strong> (section and content
+patterns) and <strong>Tokens</strong> (schemes, variants, spacing and colour steps), with a search box
+(<a href="#adding">Adding</a>).</li>
+<li><strong>Centre: the page.</strong> The <strong>Canvas</strong> shows the page itself, as visitors will see it (below).
+<strong>Plan</strong> shows it as an outline instead (<a href="#plan">below</a>): each section is a band, its
+layouts drawn as their columns, each component a card with its main words, and every item with
+its type's icon and its tokens as small chips. Switch with <strong>Canvas | Plan</strong> above the page; the
+editor remembers your choice in this browser. Choose <strong>Desktop</strong>, <strong>Tablet</strong> or <strong>Phone</strong> in the
+toolbar to see the page at that width: columns stack on phones and some use different widths on
+tablets.</li>
+<li><strong>Right: the inspector.</strong> What's selected: where it is, its content, its appearance and what
+you can do with it. Its labels sit above their controls and it never scrolls sideways: a long
+row of spacing steps becomes a dropdown, and long names wrap between words, never inside one
+(a single word too long for its space is cut short with &quot;…&quot;, and pointing at it shows it all).
+Some fields show only when they apply: an image's <strong>Focus</strong> only once its <strong>Shape</strong> crops it,
+say. A field that's hidden keeps what it was set to, so switching back brings it back.</li>
+</ul>
+<p>Selecting something in one column selects it in the others.</p>
+<h3 id="the-toolbars-buttons"><a class="anchor" href="#the-toolbars-buttons" aria-hidden="true">#</a>The toolbar's buttons</h3>
+<p>Most of the editor's buttons are icons. Each has a name that screen readers read, and pointing at
+one (or reaching it with <strong>Tab</strong>) shows its name in a small tooltip, with its shortcut if it has
+one. A pressed button (the device you're showing, the grid when it's on) has a coloured edge.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Icon</th>
+<th>Name</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>↶, ↷</td>
+<td><strong>Undo</strong>, <strong>Redo</strong></td>
+<td>The top bar</td>
+</tr>
+<tr>
+<td>Monitor, tablet, phone</td>
+<td><strong>Desktop</strong>, <strong>Tablet</strong>, <strong>Phone</strong></td>
+<td>The top bar (one is pressed)</td>
+</tr>
+<tr>
+<td><code>&lt;/&gt;</code></td>
+<td><strong>Edit JSON</strong></td>
+<td>The top bar, for developers (<a href="#for-developers">below</a>)</td>
+</tr>
+<tr>
+<td>Columns</td>
+<td><strong>Show the grid</strong></td>
+<td>Above the canvas (<a href="#the-grid">The grid</a>)</td>
+</tr>
+<tr>
+<td>Colour square</td>
+<td><strong>Grid colour and opacity</strong></td>
+<td>Beside it</td>
+</tr>
+<tr>
+<td>Circular arrow</td>
+<td><strong>Reload page</strong></td>
+<td>Above the canvas</td>
+</tr>
+<tr>
+<td>Lines, cards</td>
+<td><strong>Compact</strong>, <strong>Comfortable</strong></td>
+<td>The Library (<a href="#adding">Adding</a>)</td>
+</tr>
+<tr>
+<td>⠿ (grip)</td>
+<td>Drag to place; <strong>Shift+Enter</strong> for <strong>Add to page…</strong></td>
+<td>On the right of each Library item</td>
+</tr>
+<tr>
+<td>Target</td>
+<td><strong>Apply to…</strong></td>
+<td>Beside each Library token</td>
+</tr>
+<tr>
+<td>Arrow to a line</td>
+<td><strong>Select parent</strong></td>
+<td>The inspector, beside the breadcrumb</td>
+</tr>
+<tr>
+<td>↑, ↓, ←, →</td>
+<td><strong>Move up</strong>, <strong>Move down</strong>, <strong>To previous column</strong>, <strong>To next column</strong></td>
+<td>The inspector's <strong>Item</strong></td>
+</tr>
+<tr>
+<td>Arrow out of a box</td>
+<td><strong>Out of this layout</strong></td>
+<td>The inspector's <strong>Item</strong></td>
+</tr>
+<tr>
+<td>Four arrows</td>
+<td><strong>Move…</strong></td>
+<td>The inspector's <strong>Item</strong></td>
+</tr>
+<tr>
+<td>Two squares</td>
+<td><strong>Duplicate</strong></td>
+<td>The inspector's <strong>Item</strong> (<strong>Remove</strong> is a word, set apart)</td>
+</tr>
+<tr>
+<td>Six dots</td>
+<td>The drag handle</td>
+<td>Plan's items, the selection's tab on the canvas</td>
+</tr>
+<tr>
+<td>⋯</td>
+<td>The item's menu</td>
+<td>Plan's items</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-canvas"><a class="anchor" href="#the-canvas" aria-hidden="true">#</a>The canvas</h2>
+<p>The canvas is the entry's real page, made by your site's own templates through Craft's preview,
+with your unsaved changes in it. What you see there is what visitors get when you save.</p>
+<ul>
+<li>
+<p><strong>Selecting:</strong> pointing at something outlines it and shows a small, quiet tab with its name and
+its parent's (<strong>Text ↰ Column 2</strong>), so you can see what you're about to grab; clicking selects
+it, and the breadcrumb and the inspector follow. The selection's tab is a small toolbar:</p>
+<ul>
+<li>a drag handle (six dots) for moving it;</li>
+<li>its type's icon and name (and a lock if it's part of something locked), with a ▾ for its menu:
+<strong>Select parent</strong>, <strong>Move…</strong>, <strong>Move up</strong>, <strong>Move down</strong>, <strong>Duplicate</strong> and <strong>Remove</strong>, as in
+the inspector;</li>
+<li><strong>↰ Select parent</strong>: the column, layout or section it's in (its tooltip names which);</li>
+<li><strong>Duplicate</strong> and <strong>Remove</strong> (a bin), the inspector's commands. Where the inspector won't do
+one (a part of a locked pattern, or a part this field doesn't allow, which can't be copied),
+the button is greyed out and its tooltip says why. <strong>Remove</strong> offers <strong>Undo</strong> straight away,
+as everywhere.</li>
+</ul>
+<p>The tab sits above the item's top-left corner, or just inside it when the item is at the top of
+the page or too narrow for it; a long name is cut short with &quot;…&quot;. Clicking an empty part of a
+column selects the column. Selecting something in the breadcrumb (or in Plan, then back to the
+canvas) scrolls the page to it.</p>
+</li>
+<li>
+<p><strong>Columns:</strong> with a section (or one of its layouts or columns) selected, the canvas outlines
+its columns, drawn over the page, never in it. Each has a small label (<strong>Column 1</strong>, …) that
+selects it. An empty column, such as a new band's, shows as a dashed box with <strong>+ Add</strong>, at
+least 64 pixels tall even when it has no height on the page; click the box to select the
+column. <strong>+ Add</strong> opens a short menu beside it of what fits in that column (arrow keys move
+through it, <strong>Enter</strong> adds, <strong>Esc</strong> closes it); what you choose lands in the column. A column
+that already holds items has no <strong>+</strong>: drag from the Library, or select the column and click a
+Library item, or press <strong>Shift+Enter</strong> on a Library item (<strong>Add to page…</strong>). <strong>Esc</strong> walks back out: column,
+then layout, then section.</p>
+</li>
+<li>
+<p><strong>Empty columns:</strong> a column with nothing in it has no height on the page, so the canvas always
+draws it, whatever is selected and whether or not you're dragging: a dashed, lightly tinted box,
+at least 64 pixels tall (beside other columns, centred in the row), saying <strong>Column 2: empty</strong>, so you can see where things can go before
+you pick anything up. Pointing at it shows its <strong>+ Add</strong>; clicking it selects the column (and
+then its section's columns are drawn as above). While you drag, the empty column the drop is
+aimed at shows the drop instead.</p>
+</li>
+<li>
+<p><strong>Empty items:</strong> a heading, text or image you haven't filled in yet has no size on the page, so
+the canvas draws a dashed placeholder where it is, with its icon and name (<strong>Heading: empty</strong>).
+Point at it, click it to select it, or drag it to move it, as you would the item itself. Its
+<strong>+ Add</strong> opens the same menu, and what you choose goes after it. Once the item has content,
+the placeholder goes and the item itself is what you click.</p>
+</li>
+<li>
+<p><strong>Links and forms</strong> on the canvas don't go anywhere: clicking a link selects it. The page's own
+scripts still run, so sliders and menus behave as they do on the site.</p>
+</li>
+<li>
+<p><strong>Updates:</strong> a change you make in the inspector shows on the page within a moment. Only the
+section you changed is redrawn, so the page doesn't jump. Adding, moving or removing whole
+sections reloads the page; it comes back at the same place with the same selection.</p>
+</li>
+<li>
+<p><strong>Devices:</strong> <strong>Tablet</strong> and <strong>Phone</strong> show the page at 820 and 390 pixels wide. When the space
+is narrower than the device, the page is scaled down to fit.</p>
+</li>
+<li>
+<p><strong>Hidden things:</strong> something inside a closed accordion or an inactive tab can still be selected
+in Plan, where everything is listed. Back on the canvas, it opens the accordion or tab when
+it can; otherwise it says the item &quot;isn't visible on the page&quot;.</p>
+</li>
+<li>
+<p><strong>Reload page</strong> (the circular arrow above the canvas) loads the page again, keeping where you
+were and what's selected.</p>
+</li>
+</ul>
+<h3 id="the-grid"><a class="anchor" href="#the-grid" aria-hidden="true">#</a>The grid</h3>
+<p><strong>Show the grid</strong> (above the canvas) draws your design's grid over the selected section: its
+container's edges, and its columns with the gutters between them, as your token file defines
+them. Select a component and you see the grid of the section it's in; with nothing selected,
+every section's. It's drawn over the page in the editor only: the page itself, and what visitors
+get, never change.</p>
+<p>While you drag a column divider, the layout's own columns show (whether the grid is on or not),
+so you can see where it will snap.</p>
+<p>The grid is light blue at first. If it gets lost in a design, <strong>Grid colour and opacity</strong> (the
+small square beside it) offers <strong>Light blue</strong>, <strong>Pink</strong> and <strong>Dark (high contrast)</strong>, and an
+<strong>Opacity</strong> slider. The editor remembers the grid, its colour and its opacity for you in this
+browser; they're never part of the page.</p>
+<h3 id="editing-on-the-page"><a class="anchor" href="#editing-on-the-page" aria-hidden="true">#</a>Editing on the page</h3>
+<p>Fields your developer has marked as editable in place (headings, captions, short text, button
+labels, rich text) are edited right on the canvas: select the item, then click the words again
+(or press <strong>Enter</strong> to start on its first one).</p>
+<ul>
+<li><strong>Enter</strong> saves a one-line field; <strong>Escape</strong> cancels. Leaving the field saves it too.</li>
+<li>Pasted text arrives as plain text, and a field stops at its length limit.</li>
+<li><strong>Rich text</strong> gets a small toolbar above it: <strong>Bold</strong>, <strong>Italic</strong>, <strong>Link</strong> and lists
+(<strong>⌘K</strong> or <strong>Ctrl+K</strong> adds a link too). For anything bigger, use the inspector's editor.</li>
+<li><strong>Images:</strong> double-click one to choose a file with Craft's asset selector, or drag an image
+file from your desktop onto the item: it's uploaded into the item's image.</li>
+<li>Every change made on the page is a step in <strong>Undo</strong>, and the inspector shows it at once.</li>
+<li>Locked items can still have their words, links and images edited in place, and nothing else.</li>
+<li>An empty optional field (an eyebrow you haven't filled in, say) isn't on the page, so fill it in
+in the inspector.</li>
+</ul>
+<h3 id="when-the-canvas-cant-show-the-page"><a class="anchor" href="#when-the-canvas-cant-show-the-page" aria-hidden="true">#</a>When the canvas can't show the page</h3>
+<ul>
+<li><strong>No page to preview:</strong> the canvas uses the entry's first preview target that has a URL. An
+entry whose section has no URI format and no preview target has none: the editor says &quot;This
+entry has no page to preview: give its section a URI format or a preview target (Settings ›
+Sections)&quot;, with a link to the section's settings for an admin where admin changes are allowed,
+and shows the Plan instead.</li>
+<li><strong>The page doesn't load</strong> within 10 seconds, or loads with an error so Builder can't connect to
+it: the canvas says so, with <strong>Try again</strong> and <strong>Show the plan</strong>. Your changes are never
+affected: keep editing in Plan and the inspector, and save as usual.</li>
+<li><strong>Problems in a part:</strong> something that can't be shown (a part with an error in its template, say)
+shows a dashed Variflow Builder notice in its place on the canvas. Visitors never see these.</li>
+<li><strong>Your control panel session ended:</strong> the editor says so. Your changes stay in the form: log in
+again when the control panel asks, then save.</li>
+</ul>
+<h2 id="plan"><a class="anchor" href="#plan" aria-hidden="true">#</a>Plan</h2>
+<p><strong>Plan</strong> is the page as an outline: the one place to see and rearrange its whole structure,
+and the way through the page from the keyboard and with a screen reader.</p>
+<ul>
+<li><strong>Each item</strong> shows its type's icon (the same as in the Library), its name, its main words, a
+lock (Locked, Structured or Fixed), a section's pattern (&quot;from Home hero&quot;) and a
+<strong>⚠ problem</strong> badge where they apply, written out rather than shown by colour alone, a drag
+handle (six dots), a menu (<strong>⋯</strong>: Select parent, Move…, Move up, Move down, Duplicate, Remove, and
+where they apply <strong>Save as pattern…</strong> and <strong>Detach from pattern</strong>), its <strong>token chips</strong>
+(<a href="#tokens">Tokens</a>) and its motion tags (<a href="#motion">Motion</a>). A copy of a pattern that has changed since it was inserted says <strong>Out of
+date</strong> (<a href="#locked-parts">Locked parts</a>). The handle and menu show when you point at the item,
+select it or reach it with the keyboard. Click an item to select it; the arrow before its name
+opens and closes it.</li>
+<li><strong>A full-width layout with one column</strong> (the usual case) draws no Layout or Column boxes: its
+items sit right under the section's name, with a small <strong>full</strong> tag; click the tag to select
+the layout. It's still there for the keyboard and screen readers: arrow down from the section to
+the layout, then its column (outlined when it has focus), then the items. Layouts with more
+columns are drawn as their columns.</li>
+<li><strong>Dragging</strong> works here exactly as on the canvas (<a href="#dragging-and-dropping">below</a>): drag an
+item's handle to move it, or a Library item in, and Plan shows the same places (a line, an
+edge, a column, a &quot;New section&quot; band) for the same rules. The empty area below the last section
+makes a new section. The outline scrolls when you drag near its top or bottom.</li>
+<li><strong>Column dividers</strong> show between the columns of the selected layout when they sit side by side
+(on the device you've chosen), and work as on the canvas; while you drag one, the layout's grid
+columns show behind it.</li>
+<li><strong>It's a tree</strong> for the keyboard and screen readers: <strong>↑</strong>/<strong>↓</strong> move through it, <strong>→</strong>/<strong>←</strong> open
+and close items, <strong>Home</strong>/<strong>End</strong> go to the first and last, and typing a name jumps to the next
+item that starts with it (except <strong>M</strong>, which is Move…). <strong>Enter</strong> selects, <strong>F2</strong> goes to the
+first field, <strong>Alt+↑</strong>/<strong>Alt+↓</strong> move the item, <strong>M</strong> (or <strong>Enter</strong> on its handle) moves it
+anywhere, <strong>Shift+F10</strong> opens its menu, <strong>Delete</strong> removes it and <strong>Ctrl+D</strong> (<strong>⌘D</strong>) duplicates
+it. <strong>Tab</strong> from an item reaches its chips, <strong>+ Add</strong>, handle and menu.</li>
+<li><strong>Selecting several items</strong> side by side in a column, to save them as a pattern: <strong>Shift</strong>-click
+the last one, or <strong>Shift+↑</strong>/<strong>Shift+↓</strong> from the first. They're all marked selected, and their
+menu offers <strong>Save N items as a pattern…</strong>.</li>
+</ul>
+<p>With the canvas showing, switch to Plan with <strong>Canvas | Plan</strong> (F6 reaches it) whenever
+you want the outline: the selection stays as it is.</p>
+<h2 id="adding"><a class="anchor" href="#adding" aria-hidden="true">#</a>Adding</h2>
+<p>The <strong>Library</strong> always lists everything this field allows, whatever is selected, on two tabs:
+<strong>Components</strong> (blank sections, components and layouts) and <strong>Patterns</strong> (section and content
+patterns); <strong>Tokens</strong> is the third (<a href="#tokens">Tokens</a>). <strong>←</strong>/<strong>→</strong> move between the tabs. The line
+at its top says where a click puts an item:</p>
+<ul>
+<li>with <strong>nothing</strong> selected: at the end of the page. A section goes there; a component, content
+pattern or layout goes in a new section there (the field's default section, the item in one
+full-width column);</li>
+<li>with a <strong>section</strong> selected: <strong>into</strong> it, at the end of its column (&quot;Adds into Section.&quot;), or,
+when it has more than one, of its last column (&quot;Adds into Call to action › Column 2.&quot;);</li>
+<li>with a <strong>layout</strong> selected: into its last column;</li>
+<li>with a <strong>column</strong> selected: into the column, at its end;</li>
+<li>with a <strong>component</strong> selected: after it, in the same column;</li>
+<li>with a container selected (a row of buttons, a list of features, a panel): inside it, if it
+holds that kind of item.</li>
+</ul>
+<p><strong>Sections</strong> and <strong>section patterns</strong> always go after the selected section (or at the end of the
+page): they never go inside one.</p>
+<p><strong>Groups.</strong> Where the site's developer has grouped the parts, the Library lists them in groups
+(Text, Media, Calls to action…; anything ungrouped is under <strong>Other</strong>). Click a group's name (or
+press <strong>Enter</strong> on it) to collapse or expand it; the editor remembers which groups you've
+collapsed, for this field, in this browser. <strong>Search</strong> looks in every group, by name, description
+or group, and opens each group with a match.</p>
+<p><strong>What this field allows.</strong> A field may offer only some components and layouts (an article body
+might take only text and images, in one column). The Library then lists only those, and only the
+groups that have one. A pattern holding something the field doesn't allow is listed greyed out,
+with <strong>Not allowed in this field</strong> and what it holds, and can't be added. In a field whose content
+<strong>stacks in one column</strong>, there are no layouts to add, no column dividers, no side drops and no
+preset choices: each section is one column.</p>
+<p><strong>When it doesn't fit there.</strong> A locked or structured pattern copy, or a section whose layout is
+fixed, takes nothing inside it; a column may be too narrow for an item (a story teaser in a
+quarter-width column, say); or a layout may nest deeper than the field allows. Clicking such an item
+opens a small menu by its row: <strong>Add above Hero</strong> or <strong>Add below Hero</strong> (the section you're in)
+makes a new section there, from the field's default section, with the item in it. <strong>↑</strong>/<strong>↓</strong>
+move in the menu, <strong>Enter</strong> chooses, <strong>Escape</strong> closes it and changes nothing. The line at the top
+says so beforehand (&quot;Adds after Hero; Hero is locked, so new items go in a new section above or
+below.&quot;). If the field has no default section, the menu offers <strong>Choose a place…</strong> instead (add
+mode, <a href="#moving-and-adding-with-the-keyboard">below</a>).</p>
+<p><strong>When it fits nowhere.</strong> An item that can't go anywhere on this page (it needs more of the page
+grid's columns than any place here has, or its layouts would nest too deep) is still listed, but
+dimmed; point at it, or listen to its name, for why. Each component and layout says how many of
+the page grid's columns it needs. Components that show entries from your site, such as the
+latest journal stories, are marked <strong>LIVE</strong>.</p>
+<p><strong>Click or drag.</strong> Each item is a row with its type's icon, its name and a line of its
+description (point at it to read all of it; screen readers read all of it). Click a row (or press
+<strong>Enter</strong> on it) to add it where the line at the top says. Drag it instead (by its grip, ⠿, on
+the right, or anywhere on the row) to put it exactly where you want on the page or in Plan:
+dragging shows only the places it fits, empty sections and a new section between sections
+included (<a href="#dragging-and-dropping">below</a>). <strong>Shift+Enter</strong> on it (<strong>Add to page…</strong>) does the same
+from the keyboard
+(<a href="#moving-and-adding-with-the-keyboard">below</a>). A new section, however it's added, is scrolled
+into view.</p>
+<p><strong>Compact</strong> and <strong>Comfortable</strong> (the two buttons beside the search box) switch between these
+rows and taller cards with two lines of description. The editor remembers your choice for you in
+this browser.</p>
+<p><strong>+ Add section</strong> (at the end of Plan) and <strong>+ Add</strong> (in each column in Plan) take you straight
+to the Library for that place (on the canvas, <strong>+ Add</strong> opens a menu by it instead); after <strong>+ Add section</strong> the line says the
+section goes after the selected one (&quot;Adds a section after Section.&quot;), just for that add. <strong>Search the Library</strong> at its top narrows every tab, tokens too, to
+what matches.</p>
+<h3 id="thumbnails-and-limits"><a class="anchor" href="#thumbnails-and-limits" aria-hidden="true">#</a>Thumbnails and limits</h3>
+<p>On <strong>Comfortable</strong> cards, a part or pattern shows its thumbnail above its name, or, for a
+pattern or a blank section without one, a drawing of what it holds: its sections, its columns at
+their widths and each part as a block with its icon. Components without a thumbnail keep their
+icon. Rest the pointer on a card (or tab to it) for a moment to see the picture larger beside the
+Library; it goes when you move on, and <strong>Esc</strong> closes it. With reduced motion it doesn't appear.
+The picture is only a picture: the card's name and description say what it is. <strong>Compact</strong> rows
+show icons only.</p>
+<p>A field can limit how many of something a page holds (<a href="pages.html#limits-per-page">Pages</a>):</p>
+<ul>
+<li>A Library item at its limit is greyed out and says so: <strong>Only 1 per page: in use</strong>, <strong>At most 2
+per page: all in use</strong>, <strong>At most 6 sections per page: all in use</strong>. Its thumbnail greys out
+too.</li>
+<li>Under its limit, a Comfortable card says how many are used: <strong>1 of 2 used</strong>.</li>
+<li>A pattern that would go over is greyed out, saying which limit: <strong>It would go over this field's
+limit: Hero, at most 1 per page.</strong></li>
+<li><strong>Duplicate</strong> is off at the limit, and the inspector says why below it.</li>
+<li>Moving a part never counts: you can always move what's on the page.</li>
+<li>A page that was over its limits before keeps everything. Plan marks the extras <strong>Over this
+field's limit</strong>, and the publish check lists them with <strong>Remove</strong>.</li>
+</ul>
+<h2 id="dragging-and-dropping"><a class="anchor" href="#dragging-and-dropping" aria-hidden="true">#</a>Dragging and dropping</h2>
+<p>On the canvas and in Plan you can build by dragging: Library items onto the page, items
+already on it to a new place, the dividers between columns to change a layout's widths, and
+tokens onto items (<a href="#tokens">Tokens</a>). Everything dragging does
+can also be done from the keyboard (<a href="#moving-and-adding-with-the-keyboard">below</a>), and every
+drag is one step in <strong>Undo</strong>.</p>
+<h3 id="drop-targets"><a class="anchor" href="#drop-targets" aria-hidden="true">#</a>Drop targets</h3>
+<p>Press on a Library item (or an item's drag handle) and move. What you picked up follows the
+pointer as a card, the same as its row in the Library (its icon, name and description), and its
+row in the Library shows as an empty dashed slot until you drop it or cancel. A part moved from
+the page follows as the same kind of card with its icon and name, and stays dimmed where it was.</p>
+<p>On the page, a drag reads in three parts:</p>
+<ul>
+<li><strong>One marker</strong> where it will land (below);</li>
+<li><strong>The container it lands in</strong>, outlined with a dashed line and a light tint, and named at its
+top-left: <strong>Column 1 · 6/6</strong> for a column (its number and its layout), the section or container's
+name, or <strong>Page</strong> for a place between sections. So &quot;into this column&quot; and &quot;beside this layout&quot;
+look different at a glance;</li>
+<li><strong>A label</strong> beside the marker saying exactly what the drop does (&quot;After Heading in Column 1 of
+8/4 in Call to action&quot;), kept clear of the pointer and the card. A screen reader hears the same
+words.</li>
+</ul>
+<p>Let go to drop it there. Only places where it fits are ever shown, so where nothing is shown,
+nothing fits. Before the pointer reaches a place (while it's still over the Library, say), the
+section's places show faintly, so you can see where to head; once one is active, only that one is
+drawn.</p>
+<p>The markers:</p>
+<ul>
+<li><strong>A line</strong> across the column (or container) it lands in, above or below an item: it goes in
+that list, before or after that item.</li>
+<li><strong>An upright line</strong> at an item's left or right edge, as tall as the item: the item and the new
+one go side by side (below).</li>
+<li><strong>A shaded column</strong>: an empty column takes it.</li>
+<li><strong>A &quot;New section&quot; band</strong> at a section's top or bottom edge, or on the page outside any section:
+a new section, from the field's default section, with the item in it. (Only when the field has a
+default section and allows open sections.)</li>
+<li><strong>Sections</strong> go only between sections: dragging one shows a line across the page between the
+sections, with the page outlined.</li>
+</ul>
+<p>The markers and outlines have a thin white edge, so they show over light and dark sections alike.</p>
+<p>Locked sections and locked or structured parts take nothing inside them: they only show places
+above and below. Something too wide for a column, or a layout that would nest too deep, never
+gets a target there.</p>
+<p>Near the top or bottom of the page the canvas scrolls. <strong>Escape</strong>, or letting go outside the page,
+cancels and changes nothing. A dropped item is selected (with its toolbar, and the inspector
+showing it), and the page updates as it does for any change.</p>
+<p><strong>Moving</strong> an item: drag its handle (six dots): in Plan every item has one; on the canvas it's on
+the selected item's tab. The
+item is dimmed in its place while it moves, and it takes everything inside it. Moving the last
+item out of a column leaves the column empty.</p>
+<p><strong>On a touch screen</strong> (a tablet), press and hold an item for a moment to start dragging it; a
+touch that moves straight away scrolls as usual.</p>
+<h3 id="splitting-into-columns"><a class="anchor" href="#splitting-into-columns" aria-hidden="true">#</a>Splitting into columns</h3>
+<p>Drop beside an item (on its left or right edge) to put the new item next to it:</p>
+<ul>
+<li>An item alone in a full-width column becomes <strong>two halves</strong> (6/6), the new one on the side you
+dropped. Beside one of two halves, it becomes <strong>three across</strong> (4/4/4), then <strong>four across</strong>
+(3/3/3/3), and so on through your grid's equal layouts, as long as everything in every column
+still fits. When the next one doesn't fit, or there isn't one, there's no side target.</li>
+<li>An item that shares its column with others (or sits in a layout with unequal columns, such as
+8/4) is wrapped with the new one in a two-column layout inside that column, if it fits there.</li>
+</ul>
+<h3 id="resizing-columns"><a class="anchor" href="#resizing-columns" aria-hidden="true">#</a>Resizing columns</h3>
+<p>Select a layout (or point at the gap between its columns) to show a divider between each pair of
+columns. Drag a divider sideways: it snaps to the layout presets with the same number of columns
+that fit (6/6, 8/4, 4/8…), and a label shows the result (&quot;8 / 4&quot;). Let go to apply it; <strong>Escape</strong>
+cancels.</p>
+<p>If the field allows any column (its <strong>Column dividers</strong> setting), hold <strong>Alt</strong> (<strong>⌥</strong> on a Mac)
+while dragging to see a stop at every single grid column instead (7 / 5, say), as long as every
+column stays at least the grid's narrowest width and fits what's in it. A width that isn't a
+preset is kept as the layout's own (shown as &quot;custom&quot; in Plan); choosing a preset in the
+inspector later replaces it. Sections that allow only some layouts offer only those.</p>
+<p>From the keyboard: <strong>Tab</strong> to a divider, then <strong>←</strong> and <strong>→</strong> move between stops (hold <strong>Alt</strong>/<strong>⌥</strong>
+for single columns where allowed), <strong>Enter</strong> applies and <strong>Escape</strong> cancels.</p>
+<h2 id="changing-content"><a class="anchor" href="#changing-content" aria-hidden="true">#</a>Changing content</h2>
+<p>The inspector's <strong>Content</strong> shows each field with the matching control: text, longer text, rich
+text, numbers, choices, on/off, links (URL and label) and images. A change is made when you
+leave the field. Rich text uses Craft's CKEditor, with a small toolbar (bold, italic, links and
+lists), where the CKEditor plugin is installed; otherwise it's a plain text box for the HTML.</p>
+<p><strong>An image</strong> shows its thumbnail and file name, with <strong>Replace</strong> and <strong>Remove</strong>. With none yet, the
+field is a drop zone:</p>
+<ul>
+<li><strong>Drop</strong> an image file on it, or <strong>Upload</strong> one. It becomes an asset like any upload, in a
+one of the field's volumes that you're allowed to save assets in (pick it under <strong>Upload to</strong>
+when there are several).</li>
+<li><strong>Choose file</strong> opens Craft's asset selector, showing the field's volumes.</li>
+<li><strong>From Assets</strong> (with Variflow Tokens) lists Variflow's assets (Tokens › Assets), such as the
+logo. The page then
+follows the asset: replace the file on the Assets page and every page shows the new one.</li>
+</ul>
+<p><strong>Alt text</strong> says what the image shows. Leave it empty and the asset's own alt text is used (the
+field shows it greyed). Tick <strong>Decorative</strong> for an image that's only there for looks: screen
+readers skip it, and the publish check doesn't ask for alt text. <strong>Advanced</strong> shows the stored
+value (an asset ID, a path, an <code>https://</code> address or <code>asset:&lt;name&gt;</code>).</p>
+<p><strong>Appearance</strong> shows only the options the part has: the <strong>Look</strong> (a scheme, drawn in its
+colours), the <strong>Style</strong> (a component's variant), spacing and colour options as token pickers, and
+the <strong>Content width</strong> (Default, Wide or Full) for sections. Every choice is one of your design
+tokens; there's nowhere to type a colour or a size.</p>
+<p><strong>Space above</strong> and <strong>Space below</strong> are on every component: the gap before and after that one
+item. <strong>Standard</strong> (the default) is the site's usual spacing; pick a step to open it up or tighten
+it, and <strong>Use standard spacing</strong> goes back. The step applies at every screen size.</p>
+<p>A long colour list (an Accent) comes in
+groups from the token file, with the palette closed until you open it, the current colour pinned
+on top and a filter box; colours the token file hides from editors are never offered.</p>
+<h3 id="picking-entries"><a class="anchor" href="#picking-entries" aria-hidden="true">#</a>Picking entries</h3>
+<p>Some components list entries you choose yourself, such as <strong>Featured stories</strong>: their field
+shows the picked entries in order, each with its title, section, status and date, and how many
+you've picked of the most allowed (<strong>2 of 6 picked</strong>).</p>
+<ul>
+<li><strong>Add entries…</strong> opens a search under the list. It only ever offers entries the field takes
+(its sections, on this site) and that you're allowed to view. Type to search by title; with
+several sections, choose one. Results come 20 at a time, newest first,
+with <strong>Previous</strong> and <strong>Next</strong>. Click one (or press Enter) to add it to the end of the list.
+Entries you've already picked say <strong>Added</strong> and can't be added twice. When the list is full,
+adding stops and the search says why: remove one to add another. <strong>Done</strong> or Escape closes it.</li>
+<li><strong>Reorder</strong> by dragging a row's grip (⠿), or with the keyboard: Tab to the grip and press
+Alt+↑ or Alt+↓.</li>
+<li><strong>Remove</strong> with the row's ✕.</li>
+</ul>
+<p>Each add, remove and move is one step you can undo (&quot;Add 'Linen apron' to Featured stories&quot;),
+and the page on the canvas updates that section. The page shows the entries in your order.</p>
+<p>An entry someone has switched off (disabled, scheduled for later, or expired) stays in the list
+under its title, with a quiet note: &quot;Not shown while it's disabled&quot;. It isn't a problem: the site
+leaves it out, saving goes ahead, and it shows again when the entry is live again. So you can turn
+a case study or story off without touching the pages that feature it.</p>
+<p>An entry that can't come back by itself (deleted, or moved to another section or site) stays in
+the list as <strong>Entry 48</strong> with the reason (&quot;Deleted&quot;, &quot;Not in Journal&quot;) instead of its title, and
+is a problem on the page. The site leaves it out quietly. Remove it.</p>
+<p>Components that show entries (marked LIVE) have <strong>What it shows</strong>: a line saying what the query
+is (&quot;Latest 3 from Journal&quot;) and its options, such as a topic and how many to show.</p>
+<h2 id="layouts"><a class="anchor" href="#layouts" aria-hidden="true">#</a>Layouts</h2>
+<p>Select a layout to change its <strong>Layout</strong> preset. Only presets that fit where the layout sits are
+listed. The columns keep their content: if the new layout has fewer columns, the items of the
+columns that go move to the end of the last column; if it has more, the new columns start empty.
+Changing the number of columns asks first.</p>
+<h3 id="phone-order"><a class="anchor" href="#phone-order" aria-hidden="true">#</a>Phone order</h3>
+<p>A layout with two or more columns has <strong>On phones</strong> in the inspector: <strong>In order</strong> (the first
+column on top) or <strong>Last column first</strong> (stacked in reverse: a 6/6 shows its right column first;
+a layout of three columns stacks 3, 2, 1). It's one step you can undo. Choose <strong>Phone</strong> above the
+page to see it: the canvas shows the real page at phone width, and Plan draws the columns in
+their phone order. Plan marks such a layout <strong>phone: reversed</strong> on every device.</p>
+<p>A locked or structured pattern copy keeps its pattern's phone order, unless the pattern lets
+editors change it.</p>
+<h3 id="swapping-sides"><a class="anchor" href="#swapping-sides" aria-hidden="true">#</a>Swapping sides</h3>
+<p>A layout with two columns has <strong>Swap columns</strong> in the inspector, beside its <strong>Layout</strong> choice, and
+on its toolbar on the canvas (and in its menu, on the canvas and in Plan). With three or more
+columns it's <strong>Reverse columns</strong>. The shortcut is <strong>Alt+Shift+R</strong> (<strong>⌥⇧R</strong> on a Mac), with the
+layout or one of its columns selected. It's one step, and one <strong>Undo</strong> puts everything back.</p>
+<ul>
+<li><strong>What moves:</strong> each column's content, with its width. An image in the 8 of an 8/4 with text in
+the 4 becomes text in a 4 on the left and the image in an 8 on the right (a 4/8). Custom widths
+turn round the same way (7 / 5 becomes 5 / 7); even layouts (6/6, three across) keep their widths
+and only the content changes sides. Nothing else changes: the items, their settings and the
+selection stay as they were.</li>
+<li><strong>On phones</strong>, what was on top stays on top: the phone order turns round with the columns (<strong>In
+order</strong> becomes <strong>Last column first</strong>, and back), so swapping sides on a wide screen doesn't
+change how the columns stack on a phone.</li>
+<li><strong>On tablets</strong> a layout keeps its own arrangement: a three-across's tablet widths (6 / 6 / 12)
+stay 6 / 6 / 12, so after <strong>Reverse columns</strong> the full-width tablet row holds what was the first
+column.</li>
+<li><strong>In a structured pattern copy</strong> it's there when the pattern allows it (its developer ticked
+<strong>Swap columns</strong> among the options copies may change); the copy then mirrors its pattern.</li>
+<li><strong>When it's not available</strong>, the button is greyed out and says why:
+<ul>
+<li>the layout is part of a locked pattern copy or a fixed section, or of a structured copy whose
+pattern doesn't allow it (&quot;The … pattern doesn't let its copies swap columns.&quot;; a copy keeps
+its pattern's columns; <a href="#locked-parts">Locked parts</a>);</li>
+<li>the turned-round widths aren't allowed there: &quot;4 / 8 isn't one of this section's layouts&quot;
+(a section that takes only some layouts) or &quot;… this field's layouts&quot; (the field's layouts, or
+custom widths when its <strong>Column dividers</strong> snap to presets).</li>
+</ul>
+</li>
+</ul>
+<p>A section that draws both sides itself (a &quot;media and text&quot; section with no layout) doesn't swap
+this way; your developer can give it its own side option (a <strong>Photo side</strong> setting, say).</p>
+<h3 id="narrow-layouts"><a class="anchor" href="#narrow-layouts" aria-hidden="true">#</a>Narrow layouts</h3>
+<p>Some components have a layout for narrow columns (your developer's <code>narrowLayout</code>): Latest from
+the journal becomes a list in a column narrower than two-thirds of the page, say. Where one does,
+Plan shows <strong>Shown as List here</strong> on it and the inspector says so, with why (how wide the column
+is in the page's grid, and how wide it needs to be for the full layout). The choice is made from
+the column's width in the grid, so it's the same on every screen: at tablet and phone widths the
+note says the column is wider there but the layout stays. Move the component to a wider column,
+or change the layout, to get its full layout back.</p>
+<h2 id="moving-copying-and-removing"><a class="anchor" href="#moving-copying-and-removing" aria-hidden="true">#</a>Moving, copying and removing</h2>
+<p>The inspector's <strong>Item</strong> actions, for whatever is selected (<strong>Select parent</strong>, <strong>Duplicate</strong> and
+<strong>Remove</strong> are also on the canvas's selection toolbar, <a href="#the-canvas">above</a>):</p>
+<p>These are icon buttons, each with its name as a tooltip (<a href="#the-toolbars-buttons">the toolbar's buttons</a>):</p>
+<ul>
+<li><strong>Move…</strong>, to move it anywhere it fits, with the keyboard (below);</li>
+<li><strong>Move up</strong> and <strong>Move down</strong>, within its column, container or the page;</li>
+<li><strong>To previous column</strong> and <strong>To next column</strong>, when the item fits there;</li>
+<li><strong>Out of this layout</strong>, for an item in a layout that's inside another column;</li>
+<li><strong>Duplicate</strong>, which puts a copy right after it;</li>
+<li><strong>Remove</strong>, a word rather than an icon, set apart from the rest. A message offers <strong>Undo</strong>
+straight away.</li>
+</ul>
+<h2 id="moving-and-adding-with-the-keyboard"><a class="anchor" href="#moving-and-adding-with-the-keyboard" aria-hidden="true">#</a>Moving and adding with the keyboard</h2>
+<p><strong>Move mode</strong> moves the selected item anywhere it fits: choose <strong>Move…</strong> in the inspector or the
+selection tab's menu or an item's menu in Plan, press <strong>M</strong> in Plan, or press <strong>Enter</strong>
+on a drag handle. <strong>Add mode</strong> is
+the same for something new: <strong>Shift+Enter</strong> on a Library item (<strong>Add to page…</strong>).</p>
+<p>A bar above the page says what's moving and where it would go (&quot;4 of 37: After Heading in Column 1
+of 8/4 in Call to action&quot;); the canvas (or Plan) draws that place and scrolls to it, and a
+screen reader reads it. On the canvas it's drawn as a drag is: the marker, and the container it
+lands in outlined and named.</p>
+<ul>
+<li><strong>↓</strong> or <strong>→</strong>, <strong>↑</strong> or <strong>←</strong>: the next or previous place (the same places dragging offers);</li>
+<li><strong>Page Down</strong>, <strong>Page Up</strong>: the first place in the next or previous section; <strong>Home</strong>, <strong>End</strong>:
+the first or last place;</li>
+<li><strong>Enter</strong> drops it there; <strong>Escape</strong> cancels and changes nothing.</li>
+</ul>
+<h2 id="tokens"><a class="anchor" href="#tokens" aria-hidden="true">#</a>Tokens</h2>
+<p>Your site's design tokens are on the Library's <strong>Tokens</strong> tab: the <strong>schemes</strong> (looks), the
+<strong>variants</strong> of each component (Button, Card…), and every spacing, colour or other token group a
+part's appearance uses (Space, Color, Radius…), each with a swatch drawn as the pickers draw it.
+Without Variflow Tokens the tab is called <strong>Design</strong> and holds the same from the site's
+<code>design.json</code> (<a href="without-tokens.html">Without Variflow Tokens</a>).
+With an item selected, the tab lists only what that item takes; tick <strong>All tokens</strong> to see
+everything. The search box narrows it too.</p>
+<p><strong>Chips.</strong> In Plan each item shows the tokens it uses as chips, small rounded pills with a
+swatch: its look (&quot;Aa Light&quot;), its variant, and its appearance values (space above and below, an
+accent…). A chip with a dashed edge is the part's default, not something set on this item. Each
+chip starts with which option it's for: <strong>↑</strong> and <strong>↓</strong> for space above and below (and <strong>←</strong>,
+<strong>→</strong> for left and right), otherwise the option's first word (&quot;Look&quot;, &quot;Accent&quot;); its full name
+is in its tooltip and what screen readers read (&quot;Space above: 3XL · 96px&quot;). The menu that asks
+which option a dropped token sets marks them the same way.</p>
+<p><strong>Dropping a token</strong> on an item sets it, as one step in <strong>Undo</strong> (&quot;Set Card look to Dark&quot;):</p>
+<ul>
+<li>a <strong>scheme</strong> goes on an item with a <strong>Look</strong> that allows that scheme;</li>
+<li>a <strong>variant</strong> goes on an item with a variant (<strong>Style</strong>) of that component;</li>
+<li>any other token goes on an item with an appearance option from that token's group.</li>
+</ul>
+<p>The item's lock has to allow it too: a locked copy takes nothing, a structured copy only the
+options its pattern allows. While you drag, the items it can go on are marked and the others
+are dimmed; pointing at one says what the drop does, or why it can't (&quot;Hero is locked&quot;, &quot;Text has
+no variant&quot;). When an item has two options from the same group (space above and space below, say),
+dropping asks which.</p>
+<ul>
+<li><strong>Click</strong> a Library token to set it on the selected item.</li>
+<li><strong>Drag a chip</strong> to another item to copy its value; hold <strong>Alt</strong> (<strong>⌥</strong>) to move it instead, and
+the item it came from goes back to its default. Letting go anywhere else does nothing.</li>
+<li><strong>Delete</strong> on a focused chip puts that option back to its default (or change it in the
+inspector).</li>
+<li><strong>From the keyboard</strong>, <strong>Apply to…</strong> (the target button beside each Library token, or <strong>Enter</strong> on a
+chip, <strong>Alt+Enter</strong> to move it) steps through the items that take it, announcing each: <strong>↓</strong>/<strong>↑</strong>
+choose, <strong>Enter</strong> applies, <strong>Escape</strong> cancels.</li>
+</ul>
+<p>Tokens drop on the canvas the same way: point at the item on the page.</p>
+<h2 id="motion"><a class="anchor" href="#motion" aria-hidden="true">#</a>Motion</h2>
+<p>Where your parts offer it, the inspector has a <strong>Motion</strong> group. Every choice is one of your token file's named presets: you pick <strong>Rise</strong> or
+<strong>Lift on hover</strong>, never a timing.</p>
+<ul>
+<li><strong>Entrance:</strong> how a section, layout or component arrives as it scrolls into view. Each preset is
+a card with a small sample that plays when you point at it (or tab to it); the one in use is
+ticked. <strong>No entrance</strong> takes it off. A section's entrance options are offered for its layouts
+too: select the layout.</li>
+<li><strong>Hover:</strong> what a card or button does when a visitor points at it or tabs to it (<strong>Lift on
+hover</strong>). <strong>No hover effect</strong> takes it off.</li>
+<li><strong>Stagger</strong> (a switch, on sections, containers and listings): the entrances inside it play one
+after another, a short step apart, instead of all at once. The items need entrances of their
+own; Fernhaven's journal listings come with <strong>Rise</strong> on each card.</li>
+<li><strong>Play</strong> replays the selected item's entrance on the canvas, with what's inside it (staggered
+when Stagger is on), then the page is still again. It says how many entrances it played, or that
+there's nothing to play. If it says the page's template doesn't output
+<code>{{ variflowMotionCss() }}</code> (or, without Tokens, <code>{{ variflowBuilderCss() }}</code>), the site won't
+play them either: ask your developer to add it
+(<a href="pages.html#motion">Pages</a>).</li>
+<li><strong>While you edit, nothing moves:</strong> the canvas shows everything in its final place, with no
+entrances, so nothing is hidden or jumps while you edit or drag. Only <strong>Play</strong> (and hover on the
+page) shows motion. Visitors see each entrance once, as they scroll to it; what's on their first
+screen is simply there.</li>
+<li><strong>Preview reduced motion</strong> (the pulse button above the canvas) shows the page as visitors who
+ask their device for less motion see it: entrances become short fades with no movement and no
+stagger, and hover effects keep their shadow or colour but don't move. Press it again to go
+back. It changes only your view, never the page.</li>
+<li><strong>Plan</strong> shows each item's motion as quiet tags: <strong>In: Rise</strong>, <strong>Hover: Lift on hover</strong>,
+<strong>Staggered</strong> (dashed when it's the part's default).</li>
+<li><strong>Not too much:</strong> when more than six parts of a page have an entrance, the publish check
+says so, as advice (<a href="#publish-checks">Publish checks</a>). It never stops a save.</li>
+<li>An item can't have an entrance and a hover effect on the same element; parts are written so
+each goes on its own element. In a structured pattern copy, motion can change only where the
+pattern lists it (<code>entrance</code>, <code>interaction</code>, <code>stagger</code>).</li>
+</ul>
+<h2 id="locked-parts"><a class="anchor" href="#locked-parts" aria-hidden="true">#</a>Locked parts</h2>
+<p>Some sections come from patterns your developer (or a site builder) has locked, so they stay as
+designed. They're marked with a lock in Plan and on the canvas, and the inspector says what you
+can change:</p>
+<ul>
+<li><strong>Locked:</strong> only the words, links and images. You can't add, move or remove anything inside
+it, or change its look; you can still move, copy or remove the whole section.</li>
+<li><strong>Structured:</strong> the words, links and images, and the appearance options the pattern allows.</li>
+<li><strong>Fixed layout:</strong> a section whose layout is fixed (a footer, say): fill it in and style it,
+but its parts stay where they are.</li>
+</ul>
+<p><strong>Out of date.</strong> When a pattern changes after a copy of it was inserted (a new tree or lock is a
+new version), its copies are marked <strong>Out of date</strong> in Plan, and the inspector says which version
+each is. Nothing changes on the page: copies don't update from their pattern yet (that comes with
+synced patterns in a later release).</p>
+<h3 id="detaching"><a class="anchor" href="#detaching" aria-hidden="true">#</a>Detaching</h3>
+<p>Where the field allows it (<strong>Allow detaching</strong> in its settings), a locked or structured copy can
+be cut loose from its pattern: <strong>Detach from pattern</strong> in its menu (in Plan, or on the canvas's
+selection tab) or in the inspector's <strong>Item</strong> actions. After a confirm, the copy is open: you can
+change anything on it, and it no longer follows the pattern (later changes to the pattern, and
+syncing, won't reach it). It remembers which pattern it came from. Detaching is one step: <strong>Undo</strong>
+puts the link back. Where the field doesn't allow it, there's no Detach, and saving refuses a
+copy that was detached some other way.</p>
+<p>A copy of a saved pattern that has since been deleted is open already: nothing holds it to a
+pattern any more.</p>
+<h2 id="saving-a-pattern"><a class="anchor" href="#saving-a-pattern" aria-hidden="true">#</a>Saving a pattern</h2>
+<p>If you have <strong>Save patterns</strong> (admins always do; an admin gives it to user groups in <strong>Settings ›
+Users › User Groups</strong>, under Variflow Builder), you can turn part of a page into a pattern that
+editors can insert anywhere the field allows it:</p>
+<ol>
+<li>Select what to save: a <strong>section</strong>, or one or more <strong>items side by side in a column</strong>
+(Shift-click, or Shift+↑/↓ in Plan, <a href="#plan">above</a>). Sections make a section pattern; items
+make a content pattern, which goes in any column it fits.</li>
+<li>Choose <strong>Save as pattern…</strong> from its menu (in Plan or on the canvas's selection tab) or the
+inspector's <strong>Item</strong> actions.</li>
+<li>Give it a <strong>label</strong> (the <strong>name</strong> follows it; you can change it: lowercase letters, digits and
+underscores, unique on the site), a <strong>description</strong> and an <strong>icon</strong>, and choose its <strong>lock</strong>:
+<strong>Locked</strong> (copies change only their words, links and images), <strong>Structured</strong> (and the
+appearance options you tick; with a layout of two or more columns, <strong>Swap columns</strong> lets copies
+swap or reverse its columns) or <strong>Open</strong> (a starting point). <strong>What will be saved</strong> shows the
+outline.</li>
+<li><strong>Save pattern</strong> is enabled once the server says the pattern is valid (it's checked as a
+developer's pattern file is, and can't hold HTML or a name that's taken); problems show in the
+dialog.</li>
+</ol>
+<p>By default the selection becomes a copy of the new pattern, as if you'd inserted it there (untick
+<strong>Make this … a copy of the new pattern</strong> to leave it as it is); that's one step you can undo. The
+pattern itself is saved straight away, in the database, and appears in the Library's <strong>Patterns</strong>
+tab, marked <strong>Saved</strong>, for every Builder field on this site that allows it. To change or delete
+it, use <strong>Variflow Builder › Saved patterns</strong>; a developer can export it to a file with
+<code>php craft variflow-builder/export-pattern</code> (<a href="parts.html#saved-patterns">Parts</a>).</p>
+<h2 id="problems"><a class="anchor" href="#problems" aria-hidden="true">#</a>Problems</h2>
+<p>The page is checked as you work. Problems show in the inspector beside what they're about,
+and as a <strong>⚠ problem</strong> badge in Plan and on the page (never as colour alone). With nothing
+selected, the inspector lists every problem on the page. You can keep working with problems.</p>
+<p>Whether the entry saves with them depends on the field's <strong>When the page has problems</strong> setting
+and whether the entry is live (<a href="pages.html#content-and-integrity-problems">Pages</a>). The toolbar says
+which, beside <strong>Done</strong>: <strong>⚠ 2 problem(s): won't save</strong> (the entry's Save is refused, and Craft
+shows what's wrong on the field, naming each place) or <strong>⚠ 2 problem(s): saves with a warning</strong>
+(the entry saves with them). Click it for the list, with a fix for each problem that has one (<a href="#publish-checks">Publish checks</a>). Problems with the page's
+structure or its tokens (integrity problems) always stop the save; unfinished content (a
+required field left empty, text too long, a query limit out of range) can be saved where the
+field allows it. A new field allows it while the entry isn't live (<strong>Save only while the entry
+isn't live</strong>).</p>
+<p><strong>Not allowed in this field.</strong> If the field's settings changed after the page was made, the page
+may hold a component or layout the field no longer allows. It stays and shows on the page as
+before, but Plan marks it <strong>Not allowed in this field</strong>, and it's listed as a problem with
+<strong>Remove</strong>. A section's multi-column layout that holds only components offers <strong>Merge into one
+column</strong> instead, where the field allows a one-column layout: its items stack in one column, in
+reading order (the first column's, then the second's), so nothing is lost. Saving with it follows
+the field's setting, like unfinished content. You can't duplicate it, save it as part of a
+pattern, or add another.</p>
+<h2 id="publish-checks"><a class="anchor" href="#publish-checks" aria-hidden="true">#</a>Publish checks</h2>
+<p>Before an entry goes live, Builder lists what's wrong with the page, each with a fix where
+there is one.</p>
+<ul>
+<li>
+<p><strong>When:</strong> when you save the entry with its <strong>Enabled</strong> switch on, after opening the editor,
+Builder checks the page first. If it has problems (or advice: images without alt text, a lot of
+motion), <strong>Before you publish</strong> opens instead of saving. With nothing to fix, the entry saves
+straight away. With <strong>Enabled</strong> off, nothing's checked. The list is also there any time from the
+toolbar's problems button (<strong>⚠ 2 problem(s): …</strong>), as <strong>Problems on this page</strong>.</p>
+</li>
+<li>
+<p><strong>The list</strong> is grouped by section, in page order. It has the page's problems (the same ones the
+inspector shows: required fields left empty, text too long, picked entries that can't be shown
+any more…), and <strong>an empty section:</strong> a section with nothing in it.</p>
+<p>Each says whether it <strong>refuses the save</strong>: that follows the field's <strong>When the page has
+problems</strong> (<a href="#problems">Problems</a>). An empty section is unfinished content, so drafts still save
+with it.</p>
+</li>
+<li>
+<p><strong>Advice:</strong> an empty column is listed as advice, with its fix: it shows as blank space beside
+the other columns, which can be what you want, so it never stops a save. More than six parts of the page with an entrance (<a href="#motion">Motion</a>) is
+listed as advice: a lot of motion on one page, worth keeping for what matters most. An image with
+no alt text, where the page shows the image's own alt text, is listed as advice too. The site
+uses the asset's own alt text (or its title) instead, so it never stops a save, but describe the photo for people who can't see it. Parts that have their own alt text
+field aren't listed: that field is required instead.</p>
+</li>
+<li>
+<p><strong>Fixes</strong>, one click each, and each one step you can undo (the list has its own <strong>Undo</strong> after
+each):</p>
+<ul>
+<li><strong>Remove the column:</strong> the layout drops to the layout with one column fewer. An even layout
+takes the grid's even layout (three across with one empty becomes halves, halves become full
+width); otherwise the column's width goes to the column beside it (8/4 with the 4 empty becomes
+full width) and the button says which. Where neither is a layout the section allows, there's
+no fix. An empty layout with one column is removed.</li>
+<li><strong>Remove the section.</strong></li>
+<li><strong>Remove the unavailable entries</strong> (or <strong>Remove entry 48</strong>): the deleted picks and those in
+another section or site; the others, switched-off ones included, keep their order.</li>
+<li><strong>Cut to 160 characters:</strong> text cut to its field's length limit.</li>
+<li><strong>Remove Quote</strong> (the part's name): a component or layout the field doesn't allow, with what
+it holds. Inside a locked or structured pattern copy it's the whole copy, and in a section whose
+layout is fixed, the section: you can't take a part out of those.</li>
+<li><strong>Select it</strong>, for everything, and the only choice for problems without a fix (a required
+field to fill in): the list closes and the item (or column) is selected.</li>
+</ul>
+<p>Fixes are never offered where the page can't change: a locked or structured pattern copy's
+columns, or a fixed section's, aren't listed as empty at all.</p>
+</li>
+<li>
+<p><strong>Saving anyway:</strong> <strong>Save with these problems</strong> (they don't stop this save) or <strong>Try saving
+anyway</strong> (some refuse it: Craft shows them on the field) saves the entry as it is. <strong>Keep editing</strong>
+closes the list and leaves the editor open.</p>
+</li>
+</ul>
+<h2 id="undo"><a class="anchor" href="#undo" aria-hidden="true">#</a>Undo</h2>
+<p>Every change is a step you can undo: <strong>Ctrl+Z</strong> (<strong>⌘Z</strong> on a Mac) undoes, <strong>Ctrl+Shift+Z</strong>
+(<strong>⇧⌘Z</strong>) or <strong>Ctrl+Y</strong> redoes, and the toolbar has <strong>Undo</strong> and <strong>Redo</strong>. The editor remembers
+the last 100 steps while it's open.</p>
+<h2 id="keyboard-shortcuts"><a class="anchor" href="#keyboard-shortcuts" aria-hidden="true">#</a>Keyboard shortcuts</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Keys</th>
+<th>What they do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F6, Shift+F6</td>
+<td>Next or previous column (the Library, the page or Plan, the inspector)</td>
+</tr>
+<tr>
+<td>Ctrl+Z (⌘Z)</td>
+<td>Undo</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+Z (⇧⌘Z), Ctrl+Y</td>
+<td>Redo</td>
+</tr>
+<tr>
+<td>Alt+Shift+↑</td>
+<td>Select the parent of what's selected</td>
+</tr>
+<tr>
+<td>Alt+Shift+R (⌥⇧R)</td>
+<td>Swap (or reverse) the selected layout's columns (<a href="#swapping-sides">Swapping sides</a>)</td>
+</tr>
+<tr>
+<td>Escape</td>
+<td>Close the editor (asks first if you've changed anything); cancels a drag or move first</td>
+</tr>
+<tr>
+<td><strong>Moving or adding (move and add mode)</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>↓ / →, ↑ / ←</td>
+<td>Next or previous place</td>
+</tr>
+<tr>
+<td>Page Down, Page Up, Home, End</td>
+<td>Next or previous section's first place; the first or last place</td>
+</tr>
+<tr>
+<td>Enter, Escape</td>
+<td>Drop it there; cancel</td>
+</tr>
+<tr>
+<td><strong>Applying a token (Apply to…)</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>↓ / →, ↑ / ←</td>
+<td>Next or previous item that takes it</td>
+</tr>
+<tr>
+<td>Page Down, Page Up, Home, End</td>
+<td>Next or previous section's first item; the first or last item</td>
+</tr>
+<tr>
+<td>Enter, Escape</td>
+<td>Apply it there (a menu asks which option when two fit); cancel</td>
+</tr>
+<tr>
+<td><strong>The publish check</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>Tab, Shift+Tab</td>
+<td>Through its fixes and Select it buttons</td>
+</tr>
+<tr>
+<td>Escape</td>
+<td>Close it (keep editing)</td>
+</tr>
+<tr>
+<td><strong>On a column divider</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>←, → (Alt/⌥ for single columns)</td>
+<td>Move between stops</td>
+</tr>
+<tr>
+<td>Enter, Escape</td>
+<td>Apply; cancel</td>
+</tr>
+<tr>
+<td><strong>On the canvas</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>Escape</td>
+<td>Select the parent of what's selected</td>
+</tr>
+<tr>
+<td>Enter</td>
+<td>Edit the selected item's first field in place</td>
+</tr>
+<tr>
+<td>Enter on the drag handle</td>
+<td>Move the selected item with the keyboard (move mode)</td>
+</tr>
+<tr>
+<td>Enter, Escape (editing in place)</td>
+<td>Save a one-line field; cancel</td>
+</tr>
+<tr>
+<td>Ctrl+K (⌘K) (editing rich text)</td>
+<td>Add a link</td>
+</tr>
+<tr>
+<td>↓ on the selection's tab</td>
+<td>Open its menu (↑, ↓, Home, End, Escape inside it)</td>
+</tr>
+<tr>
+<td><strong>The Library's tabs</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>←, →, Home, End</td>
+<td>Previous or next tab; the first or last</td>
+</tr>
+<tr>
+<td><strong>In Plan</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>↑, ↓, Home, End</td>
+<td>Move through the outline</td>
+</tr>
+<tr>
+<td>A letter</td>
+<td>Jump to the next item whose name starts with it (M is Move)</td>
+</tr>
+<tr>
+<td>→, ←</td>
+<td>Open or close an item; go to its first child or its parent</td>
+</tr>
+<tr>
+<td>Enter</td>
+<td>Select the item; Enter again goes to its first field</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Select the item and go to its first field</td>
+</tr>
+<tr>
+<td>Alt+↑, Alt+↓</td>
+<td>Move the item up or down</td>
+</tr>
+<tr>
+<td>Alt+←, Alt+→</td>
+<td>Move the item to the previous or next column</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>Remove the item</td>
+</tr>
+<tr>
+<td>Ctrl+D (⌘D)</td>
+<td>Duplicate the item</td>
+</tr>
+<tr>
+<td>M</td>
+<td>Move the item anywhere it fits (move mode)</td>
+</tr>
+<tr>
+<td>Shift+F10, the menu key</td>
+<td>Open the item's menu</td>
+</tr>
+<tr>
+<td>Shift+Enter (on a Library item)</td>
+<td>Add to page…: choose where with the arrow keys, Enter adds</td>
+</tr>
+<tr>
+<td>Shift+↑, Shift+↓; Shift-click</td>
+<td>Select items side by side in a column (to save them as a pattern)</td>
+</tr>
+<tr>
+<td>Tab</td>
+<td>The item's chips, + Add, handle and menu</td>
+</tr>
+<tr>
+<td><strong>On a token chip</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>Enter, Alt+Enter</td>
+<td>Apply to…: copy it to another item; move it</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>Put that option back to its default</td>
+</tr>
+<tr>
+<td><strong>In an entries field</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>Alt+↑, Alt+↓ (on a row's grip)</td>
+<td>Move the picked entry up or down</td>
+</tr>
+<tr>
+<td>Enter (on a search result)</td>
+<td>Add it</td>
+</tr>
+<tr>
+<td>Escape (in the search)</td>
+<td>Close the search</td>
+</tr>
+<tr>
+<td><strong>In a token picker</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>Arrow keys, Home, End</td>
+<td>Move through the choices</td>
+</tr>
+<tr>
+<td>Space, Enter</td>
+<td>Choose</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="saving"><a class="anchor" href="#saving" aria-hidden="true">#</a>Saving</h2>
+<p>The editor never saves anything itself (a pattern you save is the exception: that's saved
+straight away). When you've finished, close it and use the entry's <strong>Save</strong>. The page is checked
+again on save. If it has problems the field refuses, Craft shows them on the field and keeps your
+changes; if the field saves with problems, the entry saves (<a href="#problems">Problems</a>).</p>
+<h2 id="for-developers"><a class="anchor" href="#for-developers" aria-hidden="true">#</a>For developers</h2>
+<p>With <code>'jsonEditor' =&gt; true</code> in <code>config/variflow-builder.php</code>, the editor's toolbar has
+<strong>Edit JSON</strong>: the page's tree to edit by hand. Applying it is one step you can undo, and it's
+checked like any other change. See <a href="pages.html">Pages</a> for the tree.</p>
+<p>With <code>'saveWithProblems' =&gt; true</code>, every Builder field on the site saves pages with content
+problems, whatever its setting: for development sites, while
+structure and templates are changing (<a href="pages.html#content-and-integrity-problems">Pages</a>).</p>
+    </article>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="index.html"><span>Previous</span>Introduction</a>
+      <a class="next" href="parts.html"><span>Next</span>Parts</a>
+    </nav>
+    <footer class="foot">Variflow Builder for Craft 1.0.0 · This guide is also in the plugin’s <code>docs/</code> folder as Markdown.</footer>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li class="l2"><a href="#opening-the-editor">Opening the editor</a></li>
+      <li class="l3"><a href="#the-start-prompt">The start prompt</a></li>
+      <li class="l2"><a href="#the-editor">The editor</a></li>
+      <li class="l3"><a href="#the-toolbars-buttons">The toolbar's buttons</a></li>
+      <li class="l2"><a href="#the-canvas">The canvas</a></li>
+      <li class="l3"><a href="#the-grid">The grid</a></li>
+      <li class="l3"><a href="#editing-on-the-page">Editing on the page</a></li>
+      <li class="l3"><a href="#when-the-canvas-cant-show-the-page">When the canvas can't show the page</a></li>
+      <li class="l2"><a href="#plan">Plan</a></li>
+      <li class="l2"><a href="#adding">Adding</a></li>
+      <li class="l3"><a href="#thumbnails-and-limits">Thumbnails and limits</a></li>
+      <li class="l2"><a href="#dragging-and-dropping">Dragging and dropping</a></li>
+      <li class="l3"><a href="#drop-targets">Drop targets</a></li>
+      <li class="l3"><a href="#splitting-into-columns">Splitting into columns</a></li>
+      <li class="l3"><a href="#resizing-columns">Resizing columns</a></li>
+      <li class="l2"><a href="#changing-content">Changing content</a></li>
+      <li class="l3"><a href="#picking-entries">Picking entries</a></li>
+      <li class="l2"><a href="#layouts">Layouts</a></li>
+      <li class="l3"><a href="#phone-order">Phone order</a></li>
+      <li class="l3"><a href="#swapping-sides">Swapping sides</a></li>
+      <li class="l3"><a href="#narrow-layouts">Narrow layouts</a></li>
+      <li class="l2"><a href="#moving-copying-and-removing">Moving, copying and removing</a></li>
+      <li class="l2"><a href="#moving-and-adding-with-the-keyboard">Moving and adding with the keyboard</a></li>
+      <li class="l2"><a href="#tokens">Tokens</a></li>
+      <li class="l2"><a href="#motion">Motion</a></li>
+      <li class="l2"><a href="#locked-parts">Locked parts</a></li>
+      <li class="l3"><a href="#detaching">Detaching</a></li>
+      <li class="l2"><a href="#saving-a-pattern">Saving a pattern</a></li>
+      <li class="l2"><a href="#problems">Problems</a></li>
+      <li class="l2"><a href="#publish-checks">Publish checks</a></li>
+      <li class="l2"><a href="#undo">Undo</a></li>
+      <li class="l2"><a href="#keyboard-shortcuts">Keyboard shortcuts</a></li>
+      <li class="l2"><a href="#saving">Saving</a></li>
+      <li class="l2"><a href="#for-developers">For developers</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="assets/search-index.js?v=5752ed74"></script>
+<script src="assets/site.js?v=7e8165d6"></script>
+</body>
+</html>

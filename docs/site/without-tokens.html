@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Without Variflow Tokens · Variflow Builder for Craft</title>
+<meta name="description" content="design.json, Variflow Builder › Design, the starter kit, Builder&#039;s stylesheet functions, and moving to Variflow Tokens later.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b0c58182">
+<script>try{var t=localStorage.getItem('vf-docs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Variflow Builder for Craft</span><span class="ver">1.0.0</span></a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs" aria-controls="results" aria-expanded="false">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <button class="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+
+<div class="wrap">
+  <nav id="nav" class="nav" aria-label="Documentation">
+    <p class="nav-group">Start</p>
+    <ul>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="editing.html">Editing pages</a></li>
+    </ul>
+    <p class="nav-group">Developers</p>
+    <ul>
+      <li><a href="parts.html">Parts</a></li>
+      <li><a href="pages.html">Pages</a></li>
+      <li><a href="without-tokens.html" aria-current="page">Without Variflow Tokens</a></li>
+      <li><a href="byo-css.html">Bring your own CSS</a></li>
+      <li><a href="verify.html">Verifying parts</a></li>
+    </ul>
+    <p class="nav-group">Reference</p>
+    <ul>
+      <li><a href="changelog.html">Changelog</a></li>
+      <li><a href="license.html">Licence</a></li>
+    </ul>
+  </nav>
+
+  <main id="content" class="content">
+    <h1>Without Variflow Tokens</h1>
+    <article class="prose">
+<p>Variflow Builder works with or without Variflow Tokens. With Tokens, every choice an editor makes
+comes from your token build: its schemes, its token groups, its component variants, its grid and
+its motion presets. Without it, the same choices come from a small file of your own,
+<strong><code>design.json</code></strong>, next to your parts. Everything else is the same: the parts, the field, the
+editor, Plan and the canvas, patterns, the checks when an entry is saved and
+<code>variflow-builder/verify</code>.</p>
+<p>Builder knows which it is from whether the Variflow Tokens plugin is installed. On a site with
+Tokens, <code>design.json</code> is ignored. A Tokens that's installed but disabled, too old or without a
+live build is a problem Builder reports, not a reason to fall back to <code>design.json</code>: uninstall
+Tokens to use the file instead.</p>
+<h2 id="the-quickest-start-the-starter-kit"><a class="anchor" href="#the-quickest-start-the-starter-kit" aria-hidden="true">#</a>The quickest start: the starter kit</h2>
+<p>Builder comes with a starter kit: ten parts (a Section, a Hero, a Call to action, and Heading,
+Text, Image, Button, Buttons, Card and Quote components) with Twig partials, a <code>design.json</code> with
+four schemes, button and card styles, spacing, accent colours, corners and motion (Rise, Fade,
+Pop and Lift), and a plain stylesheet that styles them all.</p>
+<pre><code class="language-sh">php craft variflow-builder/starter
+</code></pre>
+<p>It copies the parts and <code>design.json</code> into <code>templates/_sections/</code> and the stylesheet to
+<code>css/builder-starter.css</code> in your web root (<code>--css=&lt;file&gt;</code> puts it elsewhere). It never
+overwrites a file that differs from the kit's unless you add <code>--force</code>; it lists them and copies
+nothing. Then, in the <code>&lt;head&gt;</code> of the templates that show Builder pages:</p>
+<pre><code class="language-twig">&lt;link rel=&quot;stylesheet&quot; href=&quot;/css/builder-starter.css&quot;&gt;
+{{ variflowBuilderCss() }}
+</code></pre>
+<p>Add a <strong>Variflow Builder</strong> field to an entry type and give an entry a page
+(<a href="index.html#getting-started">Getting started</a>). The parts, <code>design.json</code> and the stylesheet are
+yours to change: rename the schemes, add a component, restyle everything.</p>
+<h2 id="variflow-builder--design"><a class="anchor" href="#variflow-builder--design" aria-hidden="true">#</a>Variflow Builder › Design</h2>
+<p><strong>Variflow Builder › Design</strong> in the control panel edits <code>design.json</code> (the schemes, styles,
+values, layouts and motion editors pick from, saved to <code>templates/_sections/design.json</code>) so
+nobody has to write it by hand. It appears on sites without Tokens.</p>
+<p>The page lists what the file holds, to read at a glance: nothing on it is a form field. <strong>Edit</strong>
+on any row opens a slide-out with that item's fields and <strong>Delete</strong>; <strong>Done</strong> puts the change in
+the page (marked <em>Unsaved</em>), <strong>Cancel</strong> or Escape drops it. <strong>Add</strong> buttons open the same
+slide-out empty, with a <strong>Name</strong> to give: the code name pages and templates use, which can't be
+changed later. Nothing is written until you <strong>Save</strong>.</p>
+<ul>
+<li><strong>Schemes:</strong> one row each, with a card showing how it looks, its four colours (background,
+text, quiet text, links and buttons) and which is the default. The slide-out has the colour
+pickers and <em>Make this the default scheme</em>. <strong>Generate from brand color</strong> turns one colour into
+Light, Tint, Dark and Brand schemes whose text and links all have at least 4.5:1 contrast
+(WCAG AA); you see them, with each ratio, before you choose <strong>Use these</strong>.</li>
+<li><strong>Styles:</strong> a line per component (Button: Primary, Secondary…) that opens to its styles. Edit
+on the line changes the component's label and default style; Edit on a style changes its label
+and description.</li>
+<li><strong>Values:</strong> a line per group (Spacing, Accent, Corners) showing a peek of its values, colours as
+swatches; open it for the values, lengths drawn to scale. <strong>Generate spacing scale</strong> turns a
+base size and a ratio into None and XS to 2XL.</li>
+<li><strong>Grid:</strong> columns, gutter, widths, breakpoints and layouts at a glance, <em>(default)</em> where the
+file leaves Builder's; Edit opens all of them, and your own layouts.</li>
+<li><strong>Motion:</strong> entrances (▶ plays one) and hover effects (hover the box), each with a line saying
+what it does; and the stagger step and what visitors who ask for less motion get.</li>
+<li><strong>More › Import a file…</strong> loads a <code>design.json</code> from your computer into the page, unsaved, and
+checks it at once, so problems show before you Save. A file that isn't valid JSON opens in
+Edit as JSON with the reason. <strong>More › Use the starter kit's values…</strong> asks before it replaces
+anything.</li>
+<li><strong>Edit as JSON</strong> for anything the page doesn't show; keys it doesn't show (a <code>$comment</code>, a
+value's description) are kept through every edit.</li>
+<li><strong>Check</strong> and <strong>Save</strong> check the whole file the way verify does. Save won't remove a scheme,
+style, value or motion preset that a page still uses, on any site: it names the pages, so you
+can change them first. The last 20 versions are kept: the versions list puts one in the page to
+save again. If the file changed since the page loaded (someone else saved, or a deploy), Save
+refuses rather than overwrite it.</li>
+</ul>
+<p>It's there for users who may see parts (<strong>View parts and verify them</strong>), and editable by admins
+and users with <strong>Edit parts</strong>. It's read-only (the lists, without Edit, Add or the generators)
+where editing parts in the control panel is off: by default wherever Craft's <code>allowAdminChanges</code>
+is off, or everywhere with <code>'cpEditing' =&gt; false</code> in <code>config/variflow-builder.php</code>
+(<a href="index.html#the-config-file">The config file</a>), for servers deployed from version control.</p>
+<h2 id="designjson"><a class="anchor" href="#designjson" aria-hidden="true">#</a>design.json</h2>
+<p><code>templates/_sections/design.json</code>: one file for every site, as the parts are. Every key is
+optional; with no file at all, pages get Builder's default 12-column grid and no schemes, styles
+or token choices, and <strong>Variflow Builder › Parts</strong> says so.</p>
+<pre><code class="language-json">{
+  &quot;schemes&quot;: {
+    &quot;light&quot;: { &quot;label&quot;: &quot;Light&quot;, &quot;preview&quot;: { &quot;surface&quot;: &quot;#ffffff&quot;, &quot;text&quot;: &quot;#1d2430&quot;, &quot;action&quot;: &quot;#2f5bd3&quot; } },
+    &quot;dark&quot;: &quot;Dark&quot;
+  },
+  &quot;defaultScheme&quot;: &quot;light&quot;,
+  &quot;variants&quot;: {
+    &quot;button&quot;: { &quot;label&quot;: &quot;Button&quot;, &quot;default&quot;: &quot;primary&quot;, &quot;variants&quot;: { &quot;primary&quot;: &quot;Primary&quot;, &quot;secondary&quot;: &quot;Secondary&quot; } }
+  },
+  &quot;tokens&quot;: {
+    &quot;space&quot;: { &quot;type&quot;: &quot;dimension&quot;, &quot;label&quot;: &quot;Spacing&quot;, &quot;values&quot;: { &quot;m&quot;: &quot;1.5rem&quot;, &quot;xl&quot;: { &quot;value&quot;: &quot;4rem&quot;, &quot;label&quot;: &quot;XL · 64px&quot; } } },
+    &quot;color.accent&quot;: { &quot;type&quot;: &quot;color&quot;, &quot;values&quot;: { &quot;blue&quot;: &quot;#2f5bd3&quot;, &quot;brand&quot;: { &quot;value&quot;: &quot;var(--brand)&quot;, &quot;preview&quot;: &quot;#c2365c&quot; } } }
+  },
+  &quot;grid&quot;: { &quot;columns&quot;: 12, &quot;minSpan&quot;: 3, &quot;gutter&quot;: &quot;24px&quot; }
+}
+</code></pre>
+<p><strong>schemes</strong> are the looks a section (or a card) can have. Each is a label, or an object with a
+<code>label</code>, a <code>description</code> and a <code>preview</code>: the <code>surface</code>, <code>text</code>, <code>muted</code> and <code>action</code> colours the
+editor's scheme cards draw. A section in the scheme <code>dark</code> gets <code>data-vf-scheme=&quot;dark&quot;</code> from
+<code>{{ vfb.attrs }}</code>; your CSS styles <code>[data-vf-scheme=&quot;dark&quot;]</code>. <strong>defaultScheme</strong> is the one your
+page has without one.</p>
+<p><strong>variants</strong> are a component's styles. <code>&quot;button&quot;</code> gives <code>button:primary</code>, <code>button:secondary</code> and
+so on; a part offers them with <code>&quot;variant&quot;: { &quot;group&quot;: &quot;component.button&quot;, &quot;default&quot;: &quot;button:primary&quot; }</code>, and <code>{{ vfb.attrs }}</code> outputs <code>data-vf-variant=&quot;button:secondary&quot;</code>, which
+your CSS styles as <code>[data-vf-variant~=&quot;button:secondary&quot;]</code>. <code>default</code> is the style a component
+has without one (the first, if you leave it out). Each style is a label, or an object with a
+<code>label</code> and a <code>description</code>.</p>
+<p><strong>tokens</strong> are the groups that appearance controls offer: spacing, colours, corners, anything
+with a CSS value. Each group has a <code>type</code> (<code>color</code>, <code>dimension</code>, <code>number</code>, <code>duration</code>,
+<code>fontFamily</code>, <code>fontWeight</code>, <code>shadow</code> or <code>string</code>), an optional <code>label</code>, and <code>values</code>: a name and
+its CSS value, or an object with <code>value</code>, <code>label</code>, <code>description</code>, <code>preview</code> (a colour to draw when
+the value is a variable), <code>deprecated</code> (kept for pages that use it, not offered) or <code>hidden</code>
+(never offered), and <code>type</code> when it differs from the group's. A part names a token as <code>space.xl</code>
+or <code>color.accent.blue</code>; the partial gets <strong>its value as you wrote it</strong>: <code>4rem</code>, <code>#2f5bd3</code>, or
+<code>var(--brand)</code> when you'd rather keep the values in your CSS. Labels default to the name
+(<code>space.xl</code> is &quot;Space xl&quot;).</p>
+<p><strong>motion</strong> holds the presets editors pick for <strong>Entrance</strong>, <strong>Hover</strong> and <strong>Stagger</strong> (the
+<code>entrance</code>, <code>interaction</code> and <code>stagger</code> controls in <a href="parts.html#motion">Parts</a>). Every value is
+plain CSS:</p>
+<pre><code class="language-json">&quot;motion&quot;: {
+  &quot;entrances&quot;: {
+    &quot;rise&quot;: { &quot;label&quot;: &quot;Rise&quot;, &quot;from&quot;: &quot;below&quot;, &quot;distance&quot;: &quot;24px&quot;, &quot;duration&quot;: &quot;500ms&quot;, &quot;easing&quot;: &quot;cubic-bezier(0.2, 0.8, 0.2, 1)&quot;, &quot;fade&quot;: true },
+    &quot;pop&quot;: { &quot;label&quot;: &quot;Pop&quot;, &quot;scale&quot;: 0.94, &quot;duration&quot;: &quot;350ms&quot;, &quot;fade&quot;: true }
+  },
+  &quot;interactions&quot;: {
+    &quot;lift&quot;: { &quot;label&quot;: &quot;Lift&quot;, &quot;duration&quot;: &quot;200ms&quot;, &quot;hover&quot;: { &quot;move&quot;: &quot;-3px&quot;, &quot;shadow&quot;: &quot;0 12px 28px rgb(16 24 40 / 0.16)&quot; }, &quot;press&quot;: { &quot;scale&quot;: 0.98 } }
+  },
+  &quot;stagger&quot;: &quot;80ms&quot;,
+  &quot;reducedMotion&quot;: &quot;soften&quot;
+}
+</code></pre>
+<p>An <strong>entrance</strong> has a <code>duration</code> (<code>&quot;400ms&quot;</code>), an optional <code>easing</code> (a keyword such as <code>ease-out</code>,
+or <code>cubic-bezier(…)</code>, <code>linear(…)</code> or <code>steps(…)</code>; <code>ease-out</code> by default) and <code>delay</code>, and does at
+least one of: <code>&quot;fade&quot;: true</code>; <code>from</code> (<code>below</code>, <code>above</code>, <code>start</code> or <code>end</code>) with a <code>distance</code>;
+<code>scale</code> (a number such as <code>0.94</code>). An <strong>interaction</strong> has a <code>duration</code> and <code>easing</code> and a <code>hover</code>
+(also used for keyboard focus) or <code>press</code> state, or both, each with any of <code>move</code> (<code>&quot;-3px&quot;</code> up,
+or <code>&quot;x y&quot;</code>), <code>scale</code>, <code>shadow</code>, <code>background</code> and <code>color</code>. Each takes a <code>label</code> and a
+<code>description</code>, which the editor's motion cards show. <strong>stagger</strong> is the step between staggered
+items (<code>60ms</code> by default). <strong>reducedMotion</strong> is what visitors who ask for less motion get:
+<code>soften</code> (entrances become short fades and nothing moves; the default), <code>off</code> (nothing
+animates) or <code>none</code> (your CSS decides).</p>
+<p><strong>grid</strong> is the page grid: <code>columns</code> (12), <code>minSpan</code> (3, the narrowest a column may be),
+<code>gutter</code> (<code>24px</code>), <code>containers</code> (<code>default</code> 1200px and <code>wide</code> 1440px), <code>breakpoints</code> (<code>sm</code> 640px,
+<code>md</code> 768px and <code>lg</code> 1024px, in px, rem or em) and <code>presets</code>, the layouts editors pick from
+(the defaults when you leave it out: Full width, 6 / 6, 8 / 4, 4 / 8, 3 across and 4 across). A
+preset is <code>{ &quot;name&quot;: &quot;8/4&quot;, &quot;label&quot;: &quot;Wide and narrow&quot;, &quot;spans&quot;: [8, 4] }</code>, with an optional
+<code>stackBelow</code> breakpoint and <code>tablet</code> spans, as in Variflow Tokens' token files.</p>
+<p>Mistakes are reported by <strong>verify</strong> and <strong>Variflow Builder › Parts</strong> with the line in
+<code>design.json</code>, and the rest of the file still works. A part that names a scheme, a style or a
+group that isn't in <code>design.json</code> is reported against the part.</p>
+<h2 id="on-the-page-variflowbuildercss"><a class="anchor" href="#on-the-page-variflowbuildercss" aria-hidden="true">#</a>On the page: variflowBuilderCss()</h2>
+<p><code>{{ variflowBuilderCss() }}</code> outputs all of Builder's styles for a site without Tokens, in the
+<code>&lt;head&gt;</code>: the design (<code>{{ variflowBuilderDesignCss() }}</code>), the layouts
+(<code>{{ variflowBuilderLayoutCss() }}</code>) and motion (<code>{{ variflowBuilderMotionCss() }}</code>). Each can be
+used on its own, and each is also <code>craft.variflowBuilder.css()</code> and so on. With Tokens,
+<code>variflowBuilderCss()</code> outputs only the layouts: use Tokens' <code>{{ variflowCss() }}</code> and
+<code>{{ variflowMotionCss() }}</code> for the rest.</p>
+<p><strong>The design</strong> is <code>design.json</code> as CSS variables, in the <code>variflow.design</code> cascade layer:</p>
+<ul>
+<li>every value, named as Variflow Tokens names it: <code>space.xl</code> is <code>--vf-space-xl</code>,
+<code>color.accent.blue</code> is <code>--vf-color-accent-blue</code> (so your CSS keeps working if you move to
+Tokens);</li>
+<li>each scheme's colours on its sections, <code>[data-vf-scheme=&quot;dark&quot;]</code>: <code>--vf-scheme-surface</code>,
+<code>--vf-scheme-text</code>, <code>--vf-scheme-muted</code>, <code>--vf-scheme-action</code>, and <code>--vf-scheme-on-action</code>
+(white or near-black, whichever reads better on the action colour). The default scheme's are on
+<code>:root</code> too.</li>
+</ul>
+<p>Your stylesheet reads them (<code>background: var(--vf-scheme-surface)</code>), so a colour changed in
+Variflow Builder › Design changes the site. The starter stylesheet does exactly that.</p>
+<h2 id="motion-variflowbuildermotioncss"><a class="anchor" href="#motion-variflowbuildermotioncss" aria-hidden="true">#</a>Motion: variflowBuilderMotionCss()</h2>
+<p><code>{{ variflowBuilderMotionCss() }}</code> outputs the motion stylesheet for <code>design.json</code>'s presets as a
+<code>&lt;style&gt;</code>, with the small script that plays entrances as they scroll into view. Nothing stays
+hidden without the script, printouts show everything, and the editor's canvas stays still until
+you press <strong>Play</strong>. With Tokens it outputs nothing: use Tokens' <code>{{ variflowMotionCss() }}</code>.</p>
+<h2 id="layouts-variflowbuilderlayoutcss"><a class="anchor" href="#layouts-variflowbuilderlayoutcss" aria-hidden="true">#</a>Layouts: variflowBuilderLayoutCss()</h2>
+<p><code>{{ variflowBuilderLayoutCss() }}</code> outputs the layout stylesheet as a <code>&lt;style&gt;</code> (about 3 KB): the
+grid, the containers and every preset, stacking on narrow screens. Without Tokens it also
+declares the grid's variables (<code>--vf-grid-columns</code>, <code>--vf-grid-gutter</code> and the containers). It's
+in the <code>variflow.layout</code> cascade layer, so your own CSS wins without fighting specificity. With
+Tokens it outputs the same rules as <code>{{ variflowLayoutCss() }}</code>, so either works there.</p>
+<h2 id="whats-different-without-tokens"><a class="anchor" href="#whats-different-without-tokens" aria-hidden="true">#</a>What's different without Tokens</h2>
+<ul>
+<li><strong>Motion is plain CSS values.</strong> <code>design.json</code>'s presets have no spring easings, no values that
+change per scheme, and no Figma reduced-motion mode; those come with Tokens. With no <code>motion</code>
+in <code>design.json</code>, the motion controls are hidden and verify notes the parts that offer them.</li>
+<li><strong>No build guard, usage index, renames or Undo.</strong> Tokens refuses a build that would remove a
+token a page uses, and can rename one across every page; without it, Variflow Builder › Design
+refuses to remove what pages use, and a value you take out of <code>design.json</code> by hand is reported
+by verify and by the checks when an entry is saved, so editors choose another.</li>
+<li><strong>Pickers draw what they can.</strong> A colour written as a literal (<code>#2f5bd3</code>, <code>rgb(…)</code>, <code>oklch(…)</code>)
+or with a <code>preview</code> is drawn as a swatch; one that's a variable shows its label. Schemes with a
+<code>preview</code> are drawn in their colours.</li>
+<li><strong>One file for every site.</strong> On a multi-site install, every site's pages pick from the same
+<code>design.json</code>, as they use the same parts.</li>
+<li>The editor's Library calls its third tab <strong>Design</strong>, not Tokens.</li>
+</ul>
+<p>Images are the same either way: image fields use Craft's Assets.</p>
+<h2 id="moving-to-variflow-tokens-later"><a class="anchor" href="#moving-to-variflow-tokens-later" aria-hidden="true">#</a>Moving to Variflow Tokens later</h2>
+<p>Tokens is the upgrade: a managed design system with real pickers, contrast checks, schemes that
+work at any depth, motion, a build guard and usage across the site. The references Builder stores
+are the same either way (<code>scheme:dark</code>, <code>button:secondary</code>, <code>space.xl</code>), so pages keep working:</p>
+<ol>
+<li>Install Variflow Tokens for Craft (<code>composer require bison-digital/craft-variflow</code>, then
+<code>php craft plugin/install variflow</code>), write a token file with the same schemes, component
+variants and token groups (Tokens' guide: Token files), and build it.</li>
+<li>Run <code>php craft variflow-builder/verify</code>: anything your parts use that the token file doesn't
+have is listed, with its file and line.</li>
+<li>Add <code>{{ variflowCss() }}</code> and <code>{{ variflowMotionCss() }}</code> to your templates' <code>&lt;head&gt;</code> (keep
+<code>{{ variflowBuilderCss() }}</code>, which then outputs the layouts). Keep your stylesheet for your
+parts, and move colours and sizes to the tokens' variables as you go
+(<a href="byo-css.html">Bring your own CSS</a>).</li>
+</ol>
+<p><code>design.json</code> can stay where it is: with Tokens installed, Builder doesn't read it, and
+Variflow Builder › Design leaves the menu.</p>
+    </article>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="pages.html"><span>Previous</span>Pages</a>
+      <a class="next" href="byo-css.html"><span>Next</span>Bring your own CSS</a>
+    </nav>
+    <footer class="foot">Variflow Builder for Craft 1.0.0 · This guide is also in the plugin’s <code>docs/</code> folder as Markdown.</footer>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li class="l2"><a href="#the-quickest-start-the-starter-kit">The quickest start: the starter kit</a></li>
+      <li class="l2"><a href="#variflow-builder--design">Variflow Builder › Design</a></li>
+      <li class="l2"><a href="#designjson">design.json</a></li>
+      <li class="l2"><a href="#on-the-page-variflowbuildercss">On the page: variflowBuilderCss()</a></li>
+      <li class="l2"><a href="#motion-variflowbuildermotioncss">Motion: variflowBuilderMotionCss()</a></li>
+      <li class="l2"><a href="#layouts-variflowbuilderlayoutcss">Layouts: variflowBuilderLayoutCss()</a></li>
+      <li class="l2"><a href="#whats-different-without-tokens">What's different without Tokens</a></li>
+      <li class="l2"><a href="#moving-to-variflow-tokens-later">Moving to Variflow Tokens later</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="assets/search-index.js?v=5752ed74"></script>
+<script src="assets/site.js?v=7e8165d6"></script>
+</body>
+</html>

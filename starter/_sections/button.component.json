@@ -1,0 +1,29 @@
+{
+  "name": "button",
+  "label": "Button",
+  "description": "A link styled as a button: Primary, Secondary or Text.",
+  "icon": "hand-pointer",
+  "version": 1,
+  "fields": [
+    {
+      "name": "link",
+      "label": "Link",
+      "type": "link",
+      "required": true,
+      "inline": true
+    }
+  ],
+  "appearance": {
+    "variant": {
+      "label": "Style",
+      "group": "component.button",
+      "default": "button:primary"
+    },
+    "interaction": {
+      "allowed": [
+        "lift"
+      ],
+      "default": "none"
+    }
+  }
+}

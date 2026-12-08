@@ -1,0 +1,34 @@
+{#
+ # Builder › Patterns › Edit (BC5): EE's views/pattern_edit.php. The name can't change while copies
+ # use it; a new lock (or editable options) is a new version.
+ #}
+{% extends '_layouts/cp' %}
+{% import '_includes/forms' as forms %}
+{% set fullPageForm = true %}
+{% set locked = usage.copies > 0 %}
+{% block content %}
+    {{ actionInput('variflow-builder/patterns/edit') }}
+    {{ hiddenInput('id', p.id) }}
+    {% if errors is not empty %}
+        <div class="error" role="alert" data-vfb-pattern-errors>
+            <p><strong>Not saved:</strong></p>
+            <ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        </div>
+    {% endif %}
+    {{ forms.textField({label: 'Label', id: 'label', name: 'label', value: values.label, maxlength: 100, required: true, first: true}) }}
+    {{ forms.textField({label: 'Name', id: 'name', name: 'name', value: values.name, maxlength: 64, code: true, readonly: locked, disabled: locked,
+        instructions: locked ? 'Used on ' ~ usage.pages ~ ' page(s): copies find their pattern by its name, so it can’t change. Change the label instead.' : 'Lowercase letters, digits and underscores; unique on this site, files included.'}) }}
+    {{ forms.textareaField({label: 'Description', id: 'description', name: 'description', value: values.description, rows: 2}) }}
+    {% set iconOptions = [{label: 'None (the pattern icon)', value: ''}]|merge(icons|map(i => {label: i, value: i})) %}
+    {{ forms.selectField({label: 'Icon', id: 'icon', name: 'icon', value: values.icon, options: iconOptions}) }}
+    {{ forms.radioGroupField({label: 'Lock', id: 'lock', name: 'lock', value: values.lock,
+        options: [{label: 'Locked', value: 'locked'}, {label: 'Structured', value: 'structured'}, {label: 'Open', value: 'open'}],
+        instructions: 'A new lock (or new editable options) is a new version: existing copies show “Out of date” and keep the rules they were made with until copies sync.'}) }}
+    {% if controls is not empty %}
+        {{ forms.checkboxGroupField({label: 'Editable appearance (structured)', id: 'editable', name: 'editable', values: values.editable,
+            options: controls|map(c => {label: c == 'swap' ? 'swap (copies may swap or reverse a layout’s columns)' : c, value: c}),
+            instructions: 'What a structured copy may still change.'}) }}
+    {% endif %}
+    {% include 'variflow-builder/_includes/thumb' with {thumb: thumb} only %}
+    <p class="light">Version {{ p.version }} · <a href="{{ treeUrl }}">Edit tree</a></p>
+{% endblock %}

@@ -1,0 +1,1510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parts · Variflow Builder for Craft</title>
+<meta name="description" content="templates/_sections, every schema key, Twig partials, and editing parts in the control panel.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b0c58182">
+<script>try{var t=localStorage.getItem('vf-docs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Variflow Builder for Craft</span><span class="ver">1.0.0</span></a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs" aria-controls="results" aria-expanded="false">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <button class="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+
+<div class="wrap">
+  <nav id="nav" class="nav" aria-label="Documentation">
+    <p class="nav-group">Start</p>
+    <ul>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="editing.html">Editing pages</a></li>
+    </ul>
+    <p class="nav-group">Developers</p>
+    <ul>
+      <li><a href="parts.html" aria-current="page">Parts</a></li>
+      <li><a href="pages.html">Pages</a></li>
+      <li><a href="without-tokens.html">Without Variflow Tokens</a></li>
+      <li><a href="byo-css.html">Bring your own CSS</a></li>
+      <li><a href="verify.html">Verifying parts</a></li>
+    </ul>
+    <p class="nav-group">Reference</p>
+    <ul>
+      <li><a href="changelog.html">Changelog</a></li>
+      <li><a href="license.html">Licence</a></li>
+    </ul>
+  </nav>
+
+  <main id="content" class="content">
+    <h1>Parts</h1>
+    <article class="prose">
+<p>Editors build pages in Variflow Builder from <strong>parts</strong> that you, the developer, write as files in
+the site's repo. There are three kinds:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Files</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Section shell</td>
+<td><code>&lt;name&gt;.section.json</code> + <code>&lt;name&gt;.section.twig</code></td>
+<td>The top level of a page: a band with a look, spacing and a width, holding layouts.</td>
+</tr>
+<tr>
+<td>Component</td>
+<td><code>&lt;name&gt;.component.json</code> + <code>&lt;name&gt;.component.twig</code></td>
+<td>Something a column holds: a heading, a button, a card. A <strong>container</strong> holds other components; a <strong>query component</strong> lists entries.</td>
+</tr>
+<tr>
+<td>Pattern</td>
+<td><code>patterns/&lt;name&gt;.pattern.json</code></td>
+<td>A saved piece of a page, built from sections and components. No partial of its own. Site builders can also save patterns from the page editor (<a href="#saved-patterns">Saved patterns</a>).</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each schema (<code>.json</code>) says what editors fill in and which design choices they get. Each partial
+(<code>.twig</code>) is the Twig template that renders it. Parts style <strong>only with design tokens</strong>: a
+schema can offer a scheme, a step from a token group or a component variant, never a colour, size
+or font written out.</p>
+<p>The schemas are the same format as Builder for ExpressionEngine's, so a part's <code>.json</code> file works
+in both editions; only the partial is written for each CMS.</p>
+<p>Check your parts with <a href="verify.html"><code>php craft variflow-builder/verify</code></a>, or on <strong>Variflow Builder ›
+Parts</strong> in the control panel, where you can also
+<a href="#editing-parts-in-the-control-panel">edit sections and components</a>. To style them with plain CSS
+or a framework (Tailwind, Bootstrap and others), see <a href="byo-css.html">Bring your own CSS</a>.</p>
+<h2 id="the-folder"><a class="anchor" href="#the-folder" aria-hidden="true">#</a>The folder</h2>
+<p>Parts live in one folder in your site's templates:</p>
+<pre><code>templates/_sections/
+├── hero.section.json        + hero.section.twig
+├── band.section.json        + band.section.twig
+├── heading.component.json   + heading.component.twig
+├── card.component.json      + card.component.twig          (a container)
+├── latest_entries.component.json + latest_entries.component.twig   (a query component)
+├── design.json              (without Variflow Tokens: schemes, styles, values, grid, motion)
+├── groups.json              (optional: the Library's group order)
+├── icons/                   (optional: your own icons)
+│   └── people.svg
+└── patterns/
+    └── newsletter_card.pattern.json
+</code></pre>
+<ul>
+<li><code>_sections/</code> starts with an underscore, so Craft never routes a request to it.</li>
+<li>On a multi-site install every site uses the same folder. Each site checks the parts against its
+own live token build (without Variflow Tokens, against the one <code>design.json</code> in this folder),
+and saved patterns belong to a site.</li>
+<li>File names are lowercase: letters, digits and underscores, then <code>.section.json</code>,
+<code>.component.json</code> or <code>.pattern.json</code>. Three more are allowed: <code>design.json</code> (without Variflow
+Tokens: <a href="without-tokens.html#designjson">Without Variflow Tokens</a>), <code>groups.json</code> (<a href="#library-groups">Library
+groups</a>) and SVG files in <code>icons/</code> (<a href="#your-own-icons">Your own icons</a>). Anything
+else in the folder is reported as a warning and ignored.</li>
+<li>A site with no <code>_sections/</code> folder has no parts. That's a note, not an error.</li>
+<li>Change them in your code editor and deploy them like templates, or edit sections and
+components on <strong>Variflow Builder › Parts</strong>
+(<a href="#editing-parts-in-the-control-panel">Editing parts in the control panel</a>).
+<a href="#exporting-a-saved-pattern"><code>variflow-builder/export-pattern</code></a> writes a pattern file when you
+run it. Nothing else writes them.</li>
+</ul>
+<h2 id="editing-parts-in-the-control-panel"><a class="anchor" href="#editing-parts-in-the-control-panel" aria-hidden="true">#</a>Editing parts in the control panel</h2>
+<p><strong>Variflow Builder › Parts</strong> lists every part, with its files and problems, checked against the
+live token build (or, without Variflow Tokens, against <code>design.json</code>; if there isn't one, a note
+says so). A section's or
+component's name opens it; <strong>New part</strong> at the top starts one.</p>
+<ul>
+<li><strong>The edit page</strong> has the part's <strong>Settings</strong> (the <code>.json</code> schema) and <strong>Template</strong> (the
+<code>.twig</code> partial) in two code fields. Beside them: what editors get from the part (its kind,
+version, fields and appearance), the pages that use it (linked to each entry), its revisions
+and <strong>Delete this part</strong>. A user who can't change it sees the files read-only.</li>
+<li><strong>Check</strong> runs the same checks as <a href="verify.html"><code>variflow-builder/verify</code></a> on your changes without
+saving them, and lists each problem with its file and line. A problem the change causes
+elsewhere (a container that accepts the component, a pattern that uses a field) is listed too,
+marked as in another file this change affects.</li>
+<li><strong>Save</strong> checks first. Errors stop it, so a mistake never reaches the page editor or the site;
+warnings don't. Problems the site already had in other parts don't stop it either.</li>
+<li><strong>If the files changed on disk</strong> after you opened them (a deploy, a code editor, another
+user), Save doesn't overwrite them. It shows what changed between the disk version and yours;
+<strong>Save</strong> again to put yours over it.</li>
+<li><strong>New part</strong> starts from a small working section or component, or a copy of an existing part
+under a new name. Nothing is written until you create it, and it's checked first.</li>
+<li><strong>Revisions:</strong> every save keeps the version saved, and first the version on disk when it was
+changed outside the control panel, so that isn't lost either. The last 20 per part are kept.
+Compare one with the current files, or open it and save it to restore it.</li>
+<li><strong>Delete</strong> removes both files. It's refused while any page uses the part (they're listed), or
+when removing it would break another part. A deleted part's last version stays in its revisions,
+and <strong>Deleted parts</strong> on Variflow Builder › Parts brings it back.</li>
+<li><strong>Renaming</strong> isn't offered: pages store a part's name. Make a copy under the new name instead.</li>
+<li>Writes are atomic: each file is written beside the old one and renamed over it, so a reader
+sees the old file or the new one, never part of either. Nothing extra is left in <code>_sections/</code>.</li>
+</ul>
+<p><strong>Who can:</strong> <strong>View parts and verify them</strong> opens the page and every part, read-only. Beneath it,
+<strong>Edit parts</strong>, <strong>Create parts</strong> and <strong>Delete parts</strong> allow those (admins always may). If the web
+server can't write to <code>_sections/</code>, the edit page opens read-only and says why
+(<a href="index.html#who-can-do-what">Who can do what</a>).</p>
+<p><strong>Version control:</strong> an edit here changes the files on that server only. Parts are template code,
+so editing them follows Craft's <code>allowAdminChanges</code>: where admin changes are off (production,
+usually), Variflow Builder › Parts shows the files read-only, with a note saying why. Edit them in
+the repo and deploy them. <code>config/variflow-builder.php</code> can say otherwise:</p>
+<pre><code class="language-php">return [
+    'cpEditing' =&gt; false,  // off everywhere, even where admin changes are on
+    // 'cpEditing' =&gt; true, // on, even where admin changes are off
+];
+</code></pre>
+<p>With editing on where parts are deployed from a repo, copy changes made here back into it before
+the next deploy overwrites them. Patterns aren't edited here: saved patterns have <strong>Variflow
+Builder › Saved patterns</strong>, and pattern files are edited in your repo.</p>
+<h2 id="common-keys"><a class="anchor" href="#common-keys" aria-hidden="true">#</a>Common keys</h2>
+<p>Every schema is a JSON object. Unknown keys are errors, so a typo (<code>&quot;lable&quot;</code>) is caught rather
+than ignored; verify suggests the key you meant.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>required</td>
+<td>The part's name: lowercase letters, digits and underscores, starting with a letter. It must match the file name (<code>hero</code> for <code>hero.section.json</code>) and is unique per kind.</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>required</td>
+<td>What editors see.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>required</td>
+<td>A sentence for the part picker.</td>
+</tr>
+<tr>
+<td><code>icon</code></td>
+<td>optional</td>
+<td>An icon name (lowercase letters, digits, hyphens), such as <code>image</code> or <code>table-columns</code>: the part's icon in the editor's Library, Plan and the canvas's selection tab. One of Builder's, or your own in <code>icons/</code>. See <a href="#icons">Icons</a>.</td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td>optional</td>
+<td>Components and patterns: the Library group it's listed under, such as <code>&quot;Media&quot;</code>. Text, at most 40 characters. Without one it's under <strong>Other</strong>. See <a href="#library-groups">Library groups</a>.</td>
+</tr>
+<tr>
+<td><code>thumbnail</code></td>
+<td>optional</td>
+<td>An image the Library shows on the part's card: an asset ID, <code>&quot;asset:&lt;name&gt;&quot;</code>, a URL or a site path. See <a href="#thumbnails">Thumbnails</a>.</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>required</td>
+<td>A whole number, 1 or more. Raise it when you change a part in a way stored pages should know about.</td>
+</tr>
+<tr>
+<td><code>$comment</code></td>
+<td>optional</td>
+<td>Your own notes. Ignored.</td>
+</tr>
+<tr>
+<td><code>preview</code></td>
+<td>optional</td>
+<td>Sections and components: how the editor's canvas shows an edit. <code>&quot;swap&quot;</code> (the default) redraws just the section; <code>&quot;reload&quot;</code> reloads the whole page. See <a href="#previewing-in-the-editor">Previewing in the editor</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="icons"><a class="anchor" href="#icons" aria-hidden="true">#</a>Icons</h3>
+<p>The editor draws its own small set of icons (it uses no icon font), and your own from
+<code>_sections/icons/</code>. A part's icon is:</p>
+<ol>
+<li>your icon <code>icons/&lt;icon&gt;.svg</code>, if there is one for its <code>icon</code> (<a href="#your-own-icons">Your own icons</a>);</li>
+<li>otherwise Builder's, if its <code>icon</code> is one of the names below;</li>
+<li>otherwise Builder's icon for the part's <code>name</code>, if that's one of them (a component called
+<code>heading</code> gets the heading icon, <code>quote</code> the quote, <code>image</code> the image);</li>
+<li>otherwise its kind's: a section, a component or a pattern (layouts and columns have their own).</li>
+</ol>
+<p>An <code>icon</code> that's neither yours nor Builder's is a warning in verify (<code>icon_missing</code>), and the part
+falls back to (3) or (4). Verify also checks the name's form (lowercase letters, digits, hyphens).</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Names</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>heading</code></td>
+<td>A heading.</td>
+</tr>
+<tr>
+<td><code>paragraph</code>, <code>text</code></td>
+<td>Text.</td>
+</tr>
+<tr>
+<td><code>image</code>, <code>photo</code>, <code>picture</code>, <code>gallery</code>, <code>hero</code></td>
+<td>An image.</td>
+</tr>
+<tr>
+<td><code>button</code>, <code>buttons</code>, <code>actions</code>, <code>hand-pointer</code></td>
+<td>A button, or a row of them.</td>
+</tr>
+<tr>
+<td><code>link</code>, <code>arrow-right</code>, <code>more-link</code></td>
+<td>A link.</td>
+</tr>
+<tr>
+<td><code>list</code>, <code>list-ul</code>, <code>list-ol</code>, <code>features</code></td>
+<td>A list.</td>
+</tr>
+<tr>
+<td><code>star</code>, <code>feature</code></td>
+<td>A feature.</td>
+</tr>
+<tr>
+<td><code>quote</code>, <code>quote-left</code>, <code>quote-right</code>, <code>testimonial</code></td>
+<td>A quote.</td>
+</tr>
+<tr>
+<td><code>square</code>, <code>card</code></td>
+<td>A card.</td>
+</tr>
+<tr>
+<td><code>panel</code>, <code>window-maximize</code></td>
+<td>A panel.</td>
+</tr>
+<tr>
+<td><code>tag</code></td>
+<td>A product or a label.</td>
+</tr>
+<tr>
+<td><code>newspaper</code></td>
+<td>Stories, entries.</td>
+</tr>
+<tr>
+<td><code>calendar</code>, <code>calendar-days</code></td>
+<td>Dates, events, trips.</td>
+</tr>
+<tr>
+<td><code>book</code>, <code>book-open</code></td>
+<td>Reading, stories.</td>
+</tr>
+<tr>
+<td><code>envelope</code>, <code>newsletter</code></td>
+<td>A sign-up, email.</td>
+</tr>
+<tr>
+<td><code>megaphone</code>, <code>bullhorn</code>, <code>cta</code></td>
+<td>A call to action.</td>
+</tr>
+<tr>
+<td><code>house</code>, <code>home</code></td>
+<td>A home page part.</td>
+</tr>
+<tr>
+<td><code>bars</code>, <code>band</code></td>
+<td>A band.</td>
+</tr>
+<tr>
+<td><code>footer</code>, <code>window-minimize</code></td>
+<td>A footer.</td>
+</tr>
+<tr>
+<td><code>columns3</code>, <code>table-columns</code></td>
+<td>Columns.</td>
+</tr>
+<tr>
+<td><code>lines</code>, <code>grip-lines</code></td>
+<td>Rows.</td>
+</tr>
+<tr>
+<td><code>mountain</code>, <code>person-hiking</code></td>
+<td>The outdoors.</td>
+</tr>
+<tr>
+<td><code>video</code>, <code>film</code>, <code>circle-play</code></td>
+<td>Video.</td>
+</tr>
+<tr>
+<td><code>map</code>, <code>map-location-dot</code>, <code>location-dot</code></td>
+<td>A map, a place.</td>
+</tr>
+<tr>
+<td><code>form</code></td>
+<td>A form.</td>
+</tr>
+<tr>
+<td><code>divider</code>, <code>minus</code>, <code>hr</code></td>
+<td>A divider.</td>
+</tr>
+<tr>
+<td><code>accordion</code></td>
+<td>An accordion.</td>
+</tr>
+<tr>
+<td><code>table</code></td>
+<td>A table.</td>
+</tr>
+<tr>
+<td><code>people</code>, <code>users</code>, <code>user-group</code>, <code>team</code></td>
+<td>People.</td>
+</tr>
+<tr>
+<td><code>organization</code>, <code>organisation</code>, <code>building</code>, <code>company</code></td>
+<td>Organizations.</td>
+</tr>
+<tr>
+<td><code>venue</code>, <code>map-pin</code>, <code>location</code>, <code>place</code></td>
+<td>Venues.</td>
+</tr>
+<tr>
+<td><code>download</code>, <code>downloads</code>, <code>file</code>, <code>file-arrow-down</code></td>
+<td>Downloads, files.</td>
+</tr>
+<tr>
+<td><code>section</code>, <code>component</code>, <code>cube</code>, <code>pattern</code>, <code>layout</code>, <code>column</code></td>
+<td>The kinds' own icons.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="your-own-icons"><a class="anchor" href="#your-own-icons" aria-hidden="true">#</a>Your own icons</h3>
+<p>Put an SVG in <code>_sections/icons/</code>, named for the icon (<code>icons/people.svg</code>, lowercase letters,
+digits and hyphens), and use the name as a part's <code>icon</code>:</p>
+<pre><code class="language-json">{ &quot;name&quot;: &quot;speakers&quot;, &quot;label&quot;: &quot;Speakers&quot;, &quot;description&quot;: &quot;The people speaking.&quot;, &quot;icon&quot;: &quot;speakers&quot;, &quot;version&quot;: 1 }
+</code></pre>
+<p>Your icon wins over Builder's of the same name (verify notes it). Nothing else changes: no
+JavaScript to write, and the editor's own files stay as they are.</p>
+<p>The editor draws only what's safe, so each file is cleaned when the parts are read:</p>
+<ul>
+<li><strong>Kept:</strong> <code>svg</code>, <code>g</code>, <code>path</code>, <code>circle</code>, <code>ellipse</code>, <code>line</code>, <code>polyline</code>, <code>polygon</code>, <code>rect</code> and
+<code>title</code>; their geometry (<code>d</code>, <code>x</code>, <code>y</code>, <code>width</code>, <code>height</code>, <code>cx</code>, <code>cy</code>, <code>r</code>, <code>rx</code>, <code>ry</code>, <code>x1</code>…<code>y2</code>,
+<code>points</code>), <code>fill</code>, <code>fill-rule</code>, <code>stroke</code> and the other <code>stroke-</code> attributes, <code>transform</code>,
+<code>opacity</code>, and the root's <code>viewBox</code>.</li>
+<li><strong>Removed:</strong> everything else, with what it holds: <code>script</code>, <code>style</code>, <code>foreignObject</code>, <code>use</code>,
+<code>image</code>, <code>defs</code>, <code>text</code>, links, every <code>on…</code> attribute, every <code>href</code>, <code>style=&quot;…&quot;</code>, and any value
+pointing outside the icon (<code>url(…)</code>). Verify warns <code>icon_cleaned</code> and says what went. IDs,
+classes, namespaces, comments and an editor's metadata go without a word.</li>
+<li><strong>Refused:</strong> files over 16 KB, files that aren't well-formed XML, a root that isn't <code>&lt;svg&gt;</code>, XML
+entities, and an icon with nothing left to draw (<code>icon_refused</code>, a warning). Parts using it get
+Builder's fallback.</li>
+<li><strong>Colours:</strong> fixed fills and strokes become <code>currentColor</code>, so your icons take the editor's
+colours like Builder's. To keep an icon's own colours, put <code>data-vfb-keep-colors=&quot;&quot;</code> on its
+<code>&lt;svg&gt;</code> (it's XML, so the attribute needs a value).</li>
+<li><strong>Size and stroke:</strong> drawn at Builder's size; without a <code>viewBox</code> it's taken from <code>width</code> and
+<code>height</code>, else Builder's 24-unit grid. Where the file doesn't set them, strokes are 1.75 wide with
+round caps and joins, as Builder's are. Draw on a 24-unit grid with a 1.75 stroke to match.</li>
+</ul>
+<p>Icons exported from Figma (stroke or fill, no extras) arrive unchanged apart from their colour.</p>
+<h3 id="library-groups"><a class="anchor" href="#library-groups" aria-hidden="true">#</a>Library groups</h3>
+<p>Give components and patterns a <code>group</code> and the editor's Library lists them in collapsible
+groups: <code>&quot;group&quot;: &quot;Media&quot;</code>. Groups help editors find their way once a library grows; they change
+nothing on the page. (The key is <code>group</code>, not <code>category</code>: <code>category</code> is a <a href="#query-components">query
+control</a>.)</p>
+<ul>
+<li>
+<p>Groups are listed in the order <code>_sections/groups.json</code> gives, a list of names:</p>
+<pre><code class="language-json">[&quot;Text&quot;, &quot;Media&quot;, &quot;Layout helpers&quot;, &quot;Calls to action&quot;, &quot;Listings&quot;, &quot;Forms&quot;]
+</code></pre>
+<p>Without that file (or for groups it doesn't name) they follow the order parts first use them,
+by file name. Names it gives that no part uses aren't shown. A <code>groups.json</code> that isn't a list of
+names is a warning (<code>bad_groups</code>) and is ignored.</p>
+</li>
+<li>
+<p>Parts without a <code>group</code> are under <strong>Other</strong>, always last. If no component has a group, the
+Library lists them all under Components.</p>
+</li>
+<li>
+<p>Patterns without a group stay under <strong>Section patterns</strong> and <strong>Content patterns</strong>.</p>
+</li>
+<li>
+<p>A field that allows only some components shows only the groups that have something it allows
+(<a href="pages.html#the-builder-field">the field's settings</a>), and its settings list the components by
+group.</p>
+</li>
+<li>
+<p>The Library's search looks through every group (group names too) and opens each group with a
+match. Which groups an editor has collapsed is remembered in their browser, per site and field.</p>
+</li>
+</ul>
+<p>Fernhaven's parts use Text, Media, Layout helpers, Calls to action, Listings and Forms.</p>
+<h3 id="thumbnails"><a class="anchor" href="#thumbnails" aria-hidden="true">#</a>Thumbnails</h3>
+<p>Editors recognise a part faster by its look than by its name. Give a section shell, component or
+pattern a <code>thumbnail</code> and the Library's <strong>Comfortable</strong> cards show it above the name (at 16:9,
+cropped to fill; <strong>Compact</strong> rows keep the icon):</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;hero&quot;,
+  &quot;label&quot;: &quot;Hero&quot;,
+  &quot;description&quot;: &quot;A full-bleed photo with a card of content over it.&quot;,
+  &quot;icon&quot;: &quot;image&quot;,
+  &quot;thumbnail&quot;: 42,
+  &quot;version&quot;: 1
+}
+</code></pre>
+<ul>
+<li><strong>A thumbnail is an image like any other</strong>: made by you (a screenshot of the part works well),
+uploaded to Craft's Assets, and named as an image field's value is: an asset ID (<code>42</code>, or
+<code>&quot;42&quot;</code>), <code>&quot;asset:&lt;name&gt;&quot;</code> (a Variflow asset), a URL or a site path. Craft serves it from its own
+URL; Builder keeps no copy and has no thumbnails folder. Any size works: the Library shows it
+small, and lazily. (ExpressionEngine's <code>{file:…}</code> and <code>{filedir_…}</code> forms pass the schema check,
+so a schema shared with Builder for ExpressionEngine stays valid, but Craft finds no file for
+them.)</li>
+<li><strong>Setting one in the control panel.</strong> Variflow Builder › Parts › Edit has a <strong>Thumbnail</strong>
+control, with an image field's <strong>Upload</strong>, <strong>Choose file</strong> (Craft's asset selector) and <strong>From
+Assets</strong> buttons, a preview and <strong>Remove</strong>. <strong>Save</strong> writes <code>&quot;thumbnail&quot;</code> (the asset's ID) into
+the part's settings (the rest of the file as you wrote it), checked like any edit and kept as a
+revision. Saved patterns have the same control on Variflow Builder › Saved patterns › Edit. Only users
+who can edit parts (or save patterns) there get it.</li>
+<li><strong>No thumbnail? A drawn one.</strong> Patterns and section shells without one get a <strong>schematic</strong>,
+drawn in the browser from their tree: sections stacked, each layout's columns at their widths
+on the grid, and each component as a block with its icon (two layout levels deep; anything
+deeper is a plain block; at most 24 blocks, then &quot;+N&quot;). Components without a thumbnail keep
+their icon. So every pattern has a picture without anyone making one.</li>
+<li><strong>A thumbnail never blocks anything.</strong> A reference whose file isn't there (the asset was
+deleted, or the database didn't travel with the part files) or isn't an image shows the
+fallback, and the part editor's Check warns (<code>thumbnail_missing</code>, <code>thumbnail_not_image</code>:
+<a href="verify.html#thumbnails">Verifying parts</a>). A reference that isn't one of the forms above is an
+error (<code>bad_thumbnail</code>), like any bad key.</li>
+<li><strong>Moving a site.</strong> An asset ID means this install's asset: copy the files and the database
+together, or set the thumbnails again on the new site. A URL or a Variflow asset needs no
+asset record.</li>
+</ul>
+<h2 id="fields"><a class="anchor" href="#fields" aria-hidden="true">#</a>Fields</h2>
+<p><code>fields</code> is a list of what editors fill in. Sections and components have fields; patterns don't.</p>
+<pre><code class="language-json">&quot;fields&quot;: [
+  { &quot;name&quot;: &quot;text&quot;, &quot;label&quot;: &quot;Heading&quot;, &quot;type&quot;: &quot;text&quot;, &quot;required&quot;: true, &quot;maxLength&quot;: 160, &quot;inline&quot;: true },
+  { &quot;name&quot;: &quot;level&quot;, &quot;label&quot;: &quot;Level&quot;, &quot;type&quot;: &quot;select&quot;, &quot;default&quot;: &quot;h2&quot;,
+    &quot;options&quot;: [{ &quot;value&quot;: &quot;h2&quot;, &quot;label&quot;: &quot;Section (h2)&quot; }, { &quot;value&quot;: &quot;h3&quot;, &quot;label&quot;: &quot;Sub-section (h3)&quot; }] }
+]
+</code></pre>
+<p>Every field has:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>required</td>
+<td>Unique in the part. Lowercase letters, digits and underscores; it can't start with <code>vfb</code>.</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>required</td>
+<td>What editors see.</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>required</td>
+<td>One of the types below.</td>
+</tr>
+<tr>
+<td><code>required</code></td>
+<td>optional</td>
+<td><code>true</code> or <code>false</code> (the default).</td>
+</tr>
+<tr>
+<td><code>default</code></td>
+<td>optional</td>
+<td>The value a new part starts with. It must suit the type (below).</td>
+</tr>
+<tr>
+<td><code>inline</code></td>
+<td>optional</td>
+<td><code>true</code>: editable in place on the editor's live canvas. The partial must mark the element with <code>data-vfb-field=&quot;&lt;name&gt;&quot;</code>. Text, textarea, rich text, link and image fields can be inline.</td>
+</tr>
+<tr>
+<td><code>instructions</code></td>
+<td>optional</td>
+<td>Help text under the field.</td>
+</tr>
+<tr>
+<td><code>showWhen</code></td>
+<td>optional</td>
+<td>Show the field only when another field has certain values (<a href="#conditional-fields">below</a>).</td>
+</tr>
+</tbody>
+</table></div>
+<p>The types, and their own options:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Options</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>text</code></td>
+<td><code>maxLength</code>, <code>placeholder</code></td>
+<td>a string (<code>&quot;&quot;</code>)</td>
+</tr>
+<tr>
+<td><code>textarea</code></td>
+<td><code>maxLength</code>, <code>rows</code>, <code>placeholder</code></td>
+<td>a string</td>
+</tr>
+<tr>
+<td><code>richtext</code></td>
+<td><code>toolbar</code>: <code>minimal</code>, <code>basic</code> or <code>full</code></td>
+<td>a string</td>
+</tr>
+<tr>
+<td><code>url</code></td>
+<td><code>placeholder</code></td>
+<td>a string</td>
+</tr>
+<tr>
+<td><code>link</code></td>
+<td>none; a URL and its label</td>
+<td><code>{&quot;url&quot;: &quot;…&quot;, &quot;label&quot;: &quot;…&quot;}</code> or <code>null</code></td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td><code>directories</code>: <code>&quot;all&quot;</code> or a list of volumes (IDs, handles or names)</td>
+<td><code>null</code> (editors pick the file). Stored as an asset ID, a path or URL, or <code>asset:&lt;name&gt;</code> (a Variflow asset); with alt text <code>{&quot;file&quot;: …, &quot;alt&quot;: &quot;…&quot;}</code>; decorative <code>{&quot;file&quot;: …, &quot;decorative&quot;: true}</code>, whose <code>.alt</code> is <code>&quot;&quot;</code></td>
+</tr>
+<tr>
+<td><code>select</code></td>
+<td><code>options</code> (required): a list of <code>{&quot;value&quot;: …, &quot;label&quot;: …}</code></td>
+<td>one of the values (the first, if left out)</td>
+</tr>
+<tr>
+<td><code>toggle</code></td>
+<td>none</td>
+<td><code>true</code> or <code>false</code></td>
+</tr>
+<tr>
+<td><code>number</code></td>
+<td><code>min</code>, <code>max</code>, <code>step</code></td>
+<td>a number within min and max, or <code>null</code></td>
+</tr>
+<tr>
+<td><code>entries</code></td>
+<td><code>channels</code> (required), <code>status</code>, <code>min</code>, <code>max</code> (required), <code>fields</code>, <code>hideHeadingWhenEmpty</code>: <a href="#picked-entries">Picked entries</a></td>
+<td><code>[]</code> (editors pick the entries)</td>
+</tr>
+</tbody>
+</table></div>
+<p>An option that belongs to another type is an unknown key. A select option's value can't be a
+styling value (<code>&quot;#ff0000&quot;</code>, <code>&quot;24px&quot;</code>): offer a token group as an appearance control instead.</p>
+<p>A <code>richtext</code> field uses Craft's CKEditor plugin, with a small toolbar, when it's installed and
+enabled; without it, editors get a plain textarea. Either way the page stores HTML, cleaned when
+it renders.</p>
+<p><strong>Craft's names for EE's words.</strong> The schema format is shared with Builder for ExpressionEngine,
+so some keys use EE's words. On Craft a <strong>channel</strong> is a section (by handle), an <strong>upload
+directory</strong> is a volume, and a <strong>category group</strong> is a category group (by ID, handle or name).</p>
+<h3 id="conditional-fields"><a class="anchor" href="#conditional-fields" aria-hidden="true">#</a>Conditional fields</h3>
+<p><code>showWhen</code> shows a field only when an earlier <code>select</code> or <code>toggle</code> field of the same part has
+certain values, so editors don't see options that don't apply:</p>
+<pre><code class="language-json">{ &quot;name&quot;: &quot;focus&quot;, &quot;label&quot;: &quot;Focus&quot;, &quot;type&quot;: &quot;select&quot;, &quot;default&quot;: &quot;center&quot;,
+  &quot;options&quot;: [{ &quot;value&quot;: &quot;center&quot;, &quot;label&quot;: &quot;Centre&quot; }, { &quot;value&quot;: &quot;top&quot;, &quot;label&quot;: &quot;Top&quot; }],
+  &quot;showWhen&quot;: { &quot;field&quot;: &quot;shape&quot;, &quot;not&quot;: &quot;original&quot; } },
+{ &quot;name&quot;: &quot;align&quot;, &quot;label&quot;: &quot;Align&quot;, &quot;type&quot;: &quot;select&quot;, &quot;default&quot;: &quot;start&quot;,
+  &quot;options&quot;: [{ &quot;value&quot;: &quot;start&quot;, &quot;label&quot;: &quot;Start&quot; }, { &quot;value&quot;: &quot;end&quot;, &quot;label&quot;: &quot;End&quot; }],
+  &quot;showWhen&quot;: { &quot;field&quot;: &quot;size&quot;, &quot;in&quot;: [&quot;natural&quot;] } }
+</code></pre>
+<ul>
+<li><code>{&quot;field&quot;: &lt;name&gt;, &quot;in&quot;: [values…]}</code> shows it for those values; <code>{&quot;field&quot;: &lt;name&gt;, &quot;not&quot;: &lt;a value, or a list&gt;}</code> shows it for any other. A select's values are its option values; a
+toggle's are <code>true</code> and <code>false</code>. The named field's default counts when a node hasn't set it.</li>
+<li><code>variflow-builder/verify</code> checks what it names: a field of the same part (<code>show_when_field</code>),
+listed earlier, so the inspector reads top down; a <code>select</code> or <code>toggle</code> (<code>show_when_type</code>);
+values that field can have (<code>show_when_value</code>); and one level only: the named field can't have
+a <code>showWhen</code> of its own (<code>show_when_chain</code>), so there's no chain and no cycle. A field can't
+name itself.</li>
+<li><strong>A hidden field keeps its value.</strong> The inspector doesn't show it, but the page keeps what it
+was set to, so switching back brings it back. A <code>required</code> field that's hidden isn't required.</li>
+<li><strong>The renderer still passes it.</strong> <code>{{ vfb.field.focus }}</code> is there whether the field shows or
+not, so the partial decides what a hidden value means (Fernhaven's Image writes <code>data-focus</code>
+only when the shape crops), as it would without <code>showWhen</code>.</li>
+</ul>
+<h2 id="appearance"><a class="anchor" href="#appearance" aria-hidden="true">#</a>Appearance</h2>
+<p><code>appearance</code> is the design choices a part offers editors, by control name. Every control is backed
+only by tokens (or, for <a href="#motion">motion</a>, the token file's presets) and has a <code>default</code>. There are
+four kinds, and the motion controls.</p>
+<pre><code class="language-json">&quot;appearance&quot;: {
+  &quot;look&quot;: { &quot;schemes&quot;: &quot;all&quot;, &quot;default&quot;: &quot;light&quot; },
+  &quot;space_above&quot;: { &quot;label&quot;: &quot;Space above&quot;, &quot;group&quot;: &quot;space&quot;, &quot;type&quot;: &quot;dimension&quot;, &quot;default&quot;: &quot;space.none&quot; },
+  &quot;variant&quot;: { &quot;label&quot;: &quot;Style&quot;, &quot;group&quot;: &quot;component.button&quot;, &quot;default&quot;: &quot;button:primary&quot; },
+  &quot;container&quot;: { &quot;allowed&quot;: [&quot;default&quot;, &quot;wide&quot;], &quot;default&quot;: &quot;default&quot; }
+}
+</code></pre>
+<p><strong><code>look</code></strong>: a scheme from the token file.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>schemes</code></td>
+<td><code>&quot;all&quot;</code> (the default) or a list of scheme names, without <code>scheme:</code> (<code>[&quot;light&quot;, &quot;dark&quot;]</code>).</td>
+</tr>
+<tr>
+<td><code>default</code></td>
+<td>A scheme name, or <code>&quot;inherit&quot;</code>: no scheme of its own, so it takes the section's.</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>Optional (<code>Look</code>).</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>variant</code></strong>: a component variant group from the token file
+(Variflow Tokens' guide, <em>Token files › Component variants</em>).</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>group</code></td>
+<td><code>&quot;component.button&quot;</code>, or just <code>&quot;button&quot;</code>.</td>
+</tr>
+<tr>
+<td><code>default</code></td>
+<td>A variant reference: <code>&quot;button:primary&quot;</code>.</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>Optional (<code>Style</code>).</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>container</code></strong> (sections only): the content width, from the grid's containers.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>allowed</code></td>
+<td>Any of <code>&quot;default&quot;</code>, <code>&quot;wide&quot;</code> and <code>&quot;full&quot;</code> (all three when left out). <code>default</code> and <code>wide</code> are the token file's <code>grid.container.*</code>; <code>full</code> is the whole width.</td>
+</tr>
+<tr>
+<td><code>default</code></td>
+<td>One of <code>allowed</code>. It's also the section's default content width; a section without a container control is <code>default</code>.</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>Optional (<code>Width</code>).</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Any other name</strong> (<code>spacing</code>, <code>space_above</code>, <code>gap</code>, <code>tag_colour</code>, …): a step from a token group.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>group</code></td>
+<td>required: a token group path, such as <code>space</code> or <code>color.feedback</code>, or a list of them (<code>[&quot;color.action&quot;, &quot;color.feedback&quot;, &quot;color.bark&quot;]</code>) that don't overlap. Editors pick one of their tokens, never one the token file hides (<code>&quot;hidden&quot;: true</code>).</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>optional: the token type the group must hold (<code>dimension</code>, <code>color</code>, …). A control named <code>spacing</code> is <code>dimension</code> unless it says otherwise.</td>
+</tr>
+<tr>
+<td><code>default</code></td>
+<td>required: a token in the group (in one of them, for a list), such as <code>space.xl</code>.</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>optional (from the name).</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="motion"><a class="anchor" href="#motion" aria-hidden="true">#</a>Motion</h3>
+<p>Three motion controls, backed only by the token file's motion presets (Variflow Tokens' guide,
+<em>Token files › Motion presets</em>). Editors pick a preset by name, never a timing.</p>
+<pre><code class="language-json">&quot;appearance&quot;: {
+  &quot;entrance&quot;: { &quot;allowed&quot;: &quot;all&quot;, &quot;default&quot;: &quot;none&quot; },
+  &quot;interaction&quot;: { &quot;allowed&quot;: [&quot;lift&quot;], &quot;default&quot;: &quot;none&quot; },
+  &quot;stagger&quot;: { &quot;default&quot;: false }
+}
+</code></pre>
+<p><strong><code>entrance</code></strong> (sections and components): how the part arrives as it scrolls into view.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>allowed</code></td>
+<td><code>&quot;all&quot;</code> (the default) or a list of entrance presets' names, without <code>motion:</code> (<code>[&quot;rise&quot;, &quot;fade&quot;]</code>).</td>
+</tr>
+<tr>
+<td><code>default</code></td>
+<td><code>&quot;none&quot;</code> (the default) or one of <code>allowed</code>.</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>Optional (<code>Entrance</code>).</td>
+</tr>
+</tbody>
+</table></div>
+<p>A section's entrance also gives its <strong>layouts</strong> one: an editor can pick one of the same presets
+for each layout (<code>&quot;none&quot;</code> by default, whatever the section's own default is). Builder puts it on
+the layout's own <code>&lt;div data-vf-layout&gt;</code>.</p>
+<p><strong><code>interaction</code></strong> (components only): what it does on hover and keyboard focus (<code>lift</code>, <code>press</code>…).
+The same keys as <code>entrance</code> (label <code>Hover</code>), with interaction presets.</p>
+<p><strong><code>stagger</code></strong> (sections, containers, and listings: a component with a <code>query</code> or an entries
+field): the entrances of what's in it play one after another, a short step apart, instead of all
+at once.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>default</code></td>
+<td><code>false</code> (the default) or <code>true</code>.</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>Optional (<code>Stagger</code>).</td>
+</tr>
+</tbody>
+</table></div>
+<p>What's stored is <code>motion:&lt;name&gt;</code> in the node's <code>appearance</code> (<code>&quot;entrance&quot;: &quot;motion:rise&quot;</code>), so,
+with Tokens, its usage, its build guard (a build that removes a preset pages use is refused) and
+remap cover it, and a structured pattern can list <code>entrance</code>, <code>interaction</code> and <code>stagger</code> in
+<code>editable</code>. <code>&quot;none&quot;</code> over a default is stored as <code>&quot;none&quot;</code>; stagger as <code>true</code> or <code>false</code>.</p>
+<p>What verify checks, against the live build:</p>
+<ul>
+<li>a default preset the build doesn't have, or of the other kind (<code>motion_unknown</code>,
+<code>motion_wrong_kind</code>), fails;</li>
+<li>a name in <code>allowed</code> the build doesn't have is a warning (<code>motion_missing</code>): editors aren't
+offered it;</li>
+<li>a part with both <code>entrance</code> and <code>interaction</code> whose partial doesn't place one of them itself is a
+warning (<code>motion_same_element</code>): an element can't have both (their transitions clash), so put
+<code>{{ vfb.interact }}</code> (or <code>{{ vfb.enter }}</code>) on an inner element. Until you do, the hover preset
+is left out when both are set.</li>
+</ul>
+<p>Motion needs a token file with motion presets, or, without Tokens, <code>motion</code> in <code>design.json</code>
+(<a href="without-tokens.html#designjson">Without Variflow Tokens</a>). Without them the controls are hidden,
+pages output no motion, and verify says so in a note; everything else works.</p>
+<p>The page's template outputs the motion stylesheet and script once: Tokens'
+<code>{{ variflowMotionCss() }}</code> (<a href="pages.html#motion">Pages</a>), or <code>{{ variflowBuilderCss() }}</code> (or
+<code>{{ variflowBuilderMotionCss() }}</code>) without Tokens. The partial helpers are in
+<a href="pages.html#variables">Pages › Variables</a>.</p>
+<h3 id="space-above-and-space-below"><a class="anchor" href="#space-above-and-space-below" aria-hidden="true">#</a>Space above and Space below</h3>
+<p>Every component also gets two appearance options you don't declare: <strong>Space above</strong> and <strong>Space
+below</strong>, from the site's spacing scale (the <code>space</code> token group). An editor picks a step for one
+item; <strong>Standard</strong>, the default, outputs nothing, so your stylesheet's own spacing applies. A
+picked step is an inline margin on the component's outer element (<code>margin-block-start</code> and
+<code>margin-block-end</code>, such as <code>var(--vf-space-8)</code>), added to the first element of its rendered
+partial, so it overrides the gap your CSS puts between items with nothing to add to the
+stylesheet.</p>
+<ul>
+<li>The partial needs <strong>one outer element</strong>: markup that starts with text can't take the margin.
+Wrap it in an element.</li>
+<li>They're stored like any appearance value (<code>&quot;appearance&quot;: {&quot;space_above&quot;: &quot;space.8&quot;}</code>), so the
+checks, locks, <code>editable</code> lists in structured patterns, and Variflow Tokens' usage, renames and
+remaps cover them.</li>
+<li>A component that declares its own <code>space_above</code> or <code>space_below</code> control keeps it. Add
+<code>&quot;spacing&quot;: false</code> to a component's schema to leave both out (a divider, a full-bleed band).</li>
+<li>Another group: <code>'spacing' =&gt; 'size.gap'</code> in <code>config/variflow-builder.php</code>. <code>false</code> (or <code>''</code>,
+<code>'n'</code>) turns them off everywhere. Verify warns (<code>spacing_group_missing</code>) when the group has no
+dimension tokens in the live build.</li>
+<li>Sections already offer their own spacing controls, so they don't get these.</li>
+</ul>
+<h3 id="tokens-only"><a class="anchor" href="#tokens-only" aria-hidden="true">#</a>Tokens only</h3>
+<p>There are no free colours, sizes or fonts anywhere in a part. Verify fails a schema that tries
+one, such as a <code>&quot;color&quot;</code> key, a control's default of <code>&quot;24px&quot;</code>, <code>&quot;#1e2420&quot;</code>, <code>&quot;var(--x)&quot;</code> or a
+font stack, or a container width in pixels. Name a token group instead, and add the tokens to the
+token file if they aren't there.</p>
+<h2 id="sections"><a class="anchor" href="#sections" aria-hidden="true">#</a>Sections</h2>
+<p>A section shell (<code>*.section.json</code>) is the top level of a page. It holds layouts: a layout preset
+from the grid with a list of items per column. Besides the common keys, fields and appearance:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>presets</code></td>
+<td>optional</td>
+<td><code>&quot;all&quot;</code> (the default: every preset in the grid) or a list of preset names (<code>[&quot;full&quot;, &quot;8/4&quot;]</code>).</td>
+</tr>
+<tr>
+<td><code>content</code></td>
+<td>optional</td>
+<td><code>&quot;open&quot;</code> (the default): editors add, remove and arrange layouts and components. <code>&quot;fixed&quot;</code>: the section always has the layouts in <code>tree</code>; editors fill them in.</td>
+</tr>
+<tr>
+<td><code>tree</code></td>
+<td>for fixed</td>
+<td>The layouts it starts with (open) or always has (fixed), in the <a href="#trees">tree shape</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The section's default content width is its <code>container</code> control's default (or <code>default</code>).</p>
+<h4 id="ctasectionjson"><a class="anchor" href="#ctasectionjson" aria-hidden="true">#</a><code>cta.section.json</code></h4>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;cta&quot;,
+  &quot;label&quot;: &quot;Call to action&quot;,
+  &quot;description&quot;: &quot;A band that asks for one thing: copy and buttons, with an optional card beside them.&quot;,
+  &quot;icon&quot;: &quot;bullhorn&quot;,
+  &quot;version&quot;: 1,
+  &quot;appearance&quot;: {
+    &quot;look&quot;: { &quot;schemes&quot;: [&quot;brand&quot;, &quot;dark&quot;, &quot;seasonal&quot;], &quot;default&quot;: &quot;brand&quot; },
+    &quot;space_above&quot;: { &quot;label&quot;: &quot;Space above&quot;, &quot;group&quot;: &quot;space&quot;, &quot;type&quot;: &quot;dimension&quot;, &quot;default&quot;: &quot;space.3xl&quot; },
+    &quot;space_below&quot;: { &quot;label&quot;: &quot;Space below&quot;, &quot;group&quot;: &quot;space&quot;, &quot;type&quot;: &quot;dimension&quot;, &quot;default&quot;: &quot;space.3xl&quot; },
+    &quot;container&quot;: { &quot;allowed&quot;: [&quot;default&quot;, &quot;wide&quot;], &quot;default&quot;: &quot;default&quot; }
+  },
+  &quot;presets&quot;: [&quot;full&quot;, &quot;8/4&quot;, &quot;6/6&quot;],
+  &quot;content&quot;: &quot;open&quot;,
+  &quot;tree&quot;: [
+    {
+      &quot;preset&quot;: &quot;8/4&quot;,
+      &quot;columns&quot;: [
+        [
+          { &quot;type&quot;: &quot;heading&quot;, &quot;fields&quot;: { &quot;level&quot;: &quot;h2&quot; } },
+          { &quot;type&quot;: &quot;button&quot;, &quot;variant&quot;: &quot;button:primary&quot; }
+        ],
+        [
+          { &quot;type&quot;: &quot;card&quot;, &quot;look&quot;: &quot;scheme:light&quot;, &quot;children&quot;: [{ &quot;type&quot;: &quot;heading&quot;, &quot;fields&quot;: { &quot;level&quot;: &quot;h3&quot; } }] }
+        ]
+      ]
+    }
+  ]
+}
+</code></pre>
+<h2 id="components"><a class="anchor" href="#components" aria-hidden="true">#</a>Components</h2>
+<p>A component (<code>*.component.json</code>) is something a column holds. Besides the common keys, fields and
+appearance (any control but <code>container</code>):</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>children</code></td>
+<td>optional</td>
+<td>Makes it a <strong>container</strong> (a card, tabs, an accordion): <code>{&quot;accepts&quot;: [component names] or &quot;all&quot;, &quot;min&quot;: 0, &quot;max&quot;: …}</code>. Containers hold components, not layouts or sections. Every name in <code>accepts</code> must be a component.</td>
+</tr>
+<tr>
+<td><code>minSpan</code></td>
+<td>optional</td>
+<td>The narrowest column it fits, in grid columns. Between the grid's <code>minSpan</code> and its <code>columns</code>; the grid's <code>minSpan</code> when left out.</td>
+</tr>
+<tr>
+<td><code>narrowLayout</code></td>
+<td>optional</td>
+<td>An alternative for narrow slots: <code>{&quot;below&quot;: 8, &quot;name&quot;: &quot;list&quot;, &quot;label&quot;: &quot;List&quot;}</code>. In a slot narrower than <code>below</code> grid columns the partial gets <code>vfb.narrow</code> = <code>list</code>, so three across can become a list. The editor's Plan and inspector say so where it applies (&quot;Shown as List here&quot;: <code>label</code> is the word they use). The slot is the column's width in the grid, from the presets it's nested in, so the same markup is used on every screen.</td>
+</tr>
+<tr>
+<td><code>query</code></td>
+<td>optional</td>
+<td>Makes it a <strong>query component</strong> (below). A query component can't also be a container.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="cardcomponentjson"><a class="anchor" href="#cardcomponentjson" aria-hidden="true">#</a><code>card.component.json</code></h4>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;card&quot;,
+  &quot;label&quot;: &quot;Card&quot;,
+  &quot;description&quot;: &quot;A card holding a few components: Raised or Flat, in its own scheme or the band's.&quot;,
+  &quot;icon&quot;: &quot;square&quot;,
+  &quot;version&quot;: 1,
+  &quot;appearance&quot;: {
+    &quot;variant&quot;: { &quot;label&quot;: &quot;Card style&quot;, &quot;group&quot;: &quot;component.card&quot;, &quot;default&quot;: &quot;card:raised&quot; },
+    &quot;look&quot;: { &quot;schemes&quot;: &quot;all&quot;, &quot;default&quot;: &quot;inherit&quot; }
+  },
+  &quot;children&quot;: { &quot;accepts&quot;: [&quot;heading&quot;, &quot;text&quot;, &quot;button&quot;, &quot;image&quot;], &quot;min&quot;: 1, &quot;max&quot;: 6 },
+  &quot;minSpan&quot;: 3
+}
+</code></pre>
+<h4 id="cardcomponenttwig"><a class="anchor" href="#cardcomponenttwig" aria-hidden="true">#</a><code>card.component.twig</code></h4>
+<pre><code class="language-twig">{# A container: its children render at vfb.content. #}
+&lt;div class=&quot;card&quot; {{ vfb.attrs }}&gt;
+  &lt;div class=&quot;card__body&quot;&gt;{{ vfb.content }}&lt;/div&gt;
+&lt;/div&gt;
+</code></pre>
+<h3 id="parts-that-draw-both-sides-themselves"><a class="anchor" href="#parts-that-draw-both-sides-themselves" aria-hidden="true">#</a>Parts that draw both sides themselves</h3>
+<p>Editors flip a layout's sides with <strong>Swap columns</strong> (<a href="editing.html#swapping-sides">Editing › Swapping sides</a>):
+the columns, their widths and the phone order turn round, and the markup is the layout's usual
+markup. A section or component that draws a &quot;media and text&quot; pair itself, with no layout in it,
+has nothing for Swap columns to turn round. If editors should choose the side, give the part its
+own option, a <code>select</code> field, and let the partial turn it into a class or an attribute:</p>
+<pre><code class="language-json">{ &quot;name&quot;: &quot;media_side&quot;, &quot;label&quot;: &quot;Photo side&quot;, &quot;type&quot;: &quot;select&quot;, &quot;default&quot;: &quot;left&quot;,
+  &quot;options&quot;: [{ &quot;value&quot;: &quot;left&quot;, &quot;label&quot;: &quot;Left&quot; }, { &quot;value&quot;: &quot;right&quot;, &quot;label&quot;: &quot;Right&quot; }] }
+</code></pre>
+<pre><code class="language-twig">&lt;article class=&quot;media-text media-text--{{ vfb.field.media_side }}&quot; {{ vfb.attrs }}&gt;
+  &lt;div class=&quot;media-text__media&quot; data-vfb-field=&quot;image&quot;&gt;…&lt;/div&gt;
+  &lt;div class=&quot;media-text__body&quot;&gt;…&lt;/div&gt;
+&lt;/article&gt;
+</code></pre>
+<pre><code class="language-css">.media-text { display: grid; gap: var(--vf-space-xl); }
+@media (min-width: 48em) {
+  .media-text { grid-template-columns: 2fr 1fr; }
+  .media-text--right { grid-template-columns: 1fr 2fr; }
+  .media-text--right .media-text__media { order: 2; }
+}
+</code></pre>
+<p>CSS <code>order</code> only changes where the media is drawn: the markup, and so the reading order, stays as
+written, and on phones (one column, outside the media query) the media stays on top. To move it
+in the markup instead, write the media element twice, each in a
+<code>{% if vfb.field.media_side == &quot;…&quot; %}</code> (Fernhaven's story teaser does this, with
+<code>data-vf-order=&quot;reverse&quot;</code> so the photo still comes first on phones). Builder adds no field type or
+attribute for this.</p>
+<h3 id="recommended-image-part"><a class="anchor" href="#recommended-image-part" aria-hidden="true">#</a>Recommended image part</h3>
+<p>An image should fill its column unless the editor says otherwise. Two things go wrong without
+care: <code>&lt;figure&gt;</code> has a 40 px margin in every browser, and an <code>&lt;img&gt;</code> with no width is its own
+size. Fernhaven's <code>image</code> component is a pattern to copy: positioning is a few <code>select</code> fields
+(fixed lists, never free values), and the partial turns each choice into a class or data
+attribute that your stylesheet styles. Abridged from <code>image.component.json</code>:</p>
+<pre><code class="language-json">&quot;fields&quot;: [
+  { &quot;name&quot;: &quot;image&quot;, &quot;label&quot;: &quot;Image&quot;, &quot;type&quot;: &quot;image&quot;, &quot;required&quot;: true, &quot;inline&quot;: true },
+  { &quot;name&quot;: &quot;alt&quot;, &quot;label&quot;: &quot;Alt text&quot;, &quot;type&quot;: &quot;text&quot;, &quot;required&quot;: true, &quot;maxLength&quot;: 200 },
+  { &quot;name&quot;: &quot;size&quot;, &quot;label&quot;: &quot;Size&quot;, &quot;type&quot;: &quot;select&quot;, &quot;default&quot;: &quot;fill&quot;,
+    &quot;options&quot;: [{ &quot;value&quot;: &quot;fill&quot;, &quot;label&quot;: &quot;Fill the column&quot; }, { &quot;value&quot;: &quot;natural&quot;, &quot;label&quot;: &quot;Natural (never wider than the column)&quot; }] },
+  { &quot;name&quot;: &quot;shape&quot;, &quot;label&quot;: &quot;Shape&quot;, &quot;type&quot;: &quot;select&quot;, &quot;default&quot;: &quot;original&quot;,
+    &quot;options&quot;: [{ &quot;value&quot;: &quot;original&quot;, &quot;label&quot;: &quot;Original&quot; }, { &quot;value&quot;: &quot;wide&quot;, &quot;label&quot;: &quot;Wide (16:9)&quot; }, { &quot;value&quot;: &quot;square&quot;, &quot;label&quot;: &quot;Square (1:1)&quot; }] },
+  { &quot;name&quot;: &quot;focus&quot;, &quot;label&quot;: &quot;Focus&quot;, &quot;type&quot;: &quot;select&quot;, &quot;default&quot;: &quot;center&quot;,
+    &quot;options&quot;: [{ &quot;value&quot;: &quot;center&quot;, &quot;label&quot;: &quot;Centre&quot; }, { &quot;value&quot;: &quot;top&quot;, &quot;label&quot;: &quot;Top&quot; }],
+    &quot;instructions&quot;: &quot;The part of the photo kept when Shape crops it.&quot;,
+    &quot;showWhen&quot;: { &quot;field&quot;: &quot;shape&quot;, &quot;not&quot;: &quot;original&quot; } },
+  { &quot;name&quot;: &quot;align&quot;, &quot;label&quot;: &quot;Align&quot;, &quot;type&quot;: &quot;select&quot;, &quot;default&quot;: &quot;start&quot;,
+    &quot;options&quot;: [{ &quot;value&quot;: &quot;start&quot;, &quot;label&quot;: &quot;Start&quot; }, { &quot;value&quot;: &quot;center&quot;, &quot;label&quot;: &quot;Centre&quot; }, { &quot;value&quot;: &quot;end&quot;, &quot;label&quot;: &quot;End&quot; }],
+    &quot;instructions&quot;: &quot;Where a Natural-size photo sits in the column.&quot;,
+    &quot;showWhen&quot;: { &quot;field&quot;: &quot;size&quot;, &quot;in&quot;: [&quot;natural&quot;] } }
+],
+&quot;appearance&quot;: {
+  &quot;corners&quot;: { &quot;label&quot;: &quot;Corners&quot;, &quot;group&quot;: &quot;radius&quot;, &quot;type&quot;: &quot;dimension&quot;, &quot;default&quot;: &quot;radius.lg&quot; }
+}
+</code></pre>
+<pre><code class="language-twig">&lt;figure class=&quot;fh-figure fh-figure--{{ vfb.field.size }} fh-figure--{{ vfb.field.shape }}&quot;{% if vfb.field.shape != &quot;original&quot; %} data-focus=&quot;{{ vfb.field.focus }}&quot;{% endif %}{% if vfb.field.size == &quot;natural&quot; %} data-align=&quot;{{ vfb.field.align }}&quot;{% endif %} style=&quot;--fh-figure-radius: {{ vfb.appearance.corners }};&quot;&gt;
+  &lt;img src=&quot;{{ vfb.field.image }}&quot; alt=&quot;{{ vfb.field.alt }}&quot; data-vfb-field=&quot;image&quot;&gt;
+&lt;/figure&gt;
+</code></pre>
+<pre><code class="language-css">.fh-figure { margin: 0; }
+.fh-figure img { display: block; width: 100%; height: auto; border-radius: var(--fh-figure-radius); }
+.fh-figure--natural img { width: auto; max-width: 100%; }
+.fh-figure--natural[data-align=&quot;center&quot;] img { margin-inline: auto; }
+.fh-figure--natural[data-align=&quot;end&quot;] img { margin-inline-start: auto; }
+.fh-figure--wide img, .fh-figure--square img { object-fit: cover; }
+.fh-figure--wide img { aspect-ratio: 16 / 9; }
+.fh-figure--square img { aspect-ratio: 1 / 1; }
+.fh-figure[data-focus=&quot;top&quot;] img { object-position: center top; }
+</code></pre>
+<ul>
+<li>The defaults (<code>fill</code>, <code>original</code>) are what a node stored before these fields existed gets, so
+adding them later leaves existing pages as they were. Raise the part's <code>version</code> when you do.</li>
+<li>Focus and Align show only when they apply (<a href="#conditional-fields">conditional fields</a>): Focus
+when the shape crops, Align at natural size, matching what the partial uses (it writes
+<code>data-focus</code> only when the shape crops, <code>data-align</code> only at natural size). A value set before
+it was hidden stays on the page.</li>
+<li>The editor's choices reach the page as class names and attribute values from your own option
+lists, never as inline CSS; the only inline style is a token (<code>{{ vfb.appearance.corners }}</code>).</li>
+</ul>
+<h3 id="query-components"><a class="anchor" href="#query-components" aria-hidden="true">#</a>Query components</h3>
+<p>A query component lists entries. You fix the sections and the rules; editors get only the
+controls you expose.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key in <code>query</code></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>channels</code></td>
+<td>required</td>
+<td>Section handles.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>optional</td>
+<td><code>[&quot;open&quot;]</code>, the default: live entries (enabled, posted and not expired). It's the only status Craft understands here; a list without <code>&quot;open&quot;</code> shows nothing.</td>
+</tr>
+<tr>
+<td><code>orderBy</code></td>
+<td>optional</td>
+<td><code>date</code> (the default: post date), <code>title</code>, <code>edit_date</code> (date updated), <code>entry_id</code> or <code>random</code>.</td>
+</tr>
+<tr>
+<td><code>sort</code></td>
+<td>optional</td>
+<td><code>desc</code> (the default) or <code>asc</code>.</td>
+</tr>
+<tr>
+<td><code>limit</code></td>
+<td>required</td>
+<td>How many, by default.</td>
+</tr>
+<tr>
+<td><code>maxLimit</code></td>
+<td>required</td>
+<td>The cap: editors can never ask for more. At most 100.</td>
+</tr>
+<tr>
+<td><code>controls</code></td>
+<td>optional</td>
+<td>What editors may change, by name: <code>{&quot;type&quot;: &quot;category&quot;, &quot;label&quot;: …, &quot;group&quot;: &lt;category group ID, handle or name&gt;, &quot;multiple&quot;: false}</code> filters by a category (entries related to it), and <code>{&quot;type&quot;: &quot;limit&quot;, &quot;label&quot;: …}</code> lets them choose how many, up to <code>maxLimit</code>.</td>
+</tr>
+<tr>
+<td><code>fields</code></td>
+<td>optional</td>
+<td>Custom fields to have in <code>vfb.entries</code>, by variable name: <code>{&quot;excerpt&quot;: &quot;fh_lede&quot;}</code> gives <code>entry.excerpt</code>. Each must be a field (by handle) in one of the sections' entry types.</td>
+</tr>
+<tr>
+<td><code>hideHeadingWhenEmpty</code></td>
+<td>optional</td>
+<td><code>true</code>: when nothing matches, the component isn't rendered at all, heading included. Otherwise its partial renders with no entries (<a href="pages.html#query-components">Pages</a>).</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="latest_entriescomponentjson"><a class="anchor" href="#latest_entriescomponentjson" aria-hidden="true">#</a><code>latest_entries.component.json</code></h4>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;latest_entries&quot;,
+  &quot;label&quot;: &quot;Latest from the journal&quot;,
+  &quot;description&quot;: &quot;The newest journal stories, by topic if you like.&quot;,
+  &quot;icon&quot;: &quot;newspaper&quot;,
+  &quot;version&quot;: 1,
+  &quot;fields&quot;: [
+    { &quot;name&quot;: &quot;heading&quot;, &quot;label&quot;: &quot;Heading&quot;, &quot;type&quot;: &quot;text&quot;, &quot;default&quot;: &quot;From the journal&quot;, &quot;inline&quot;: true }
+  ],
+  &quot;appearance&quot;: {
+    &quot;variant&quot;: { &quot;label&quot;: &quot;Card style&quot;, &quot;group&quot;: &quot;card&quot;, &quot;default&quot;: &quot;card:flat&quot; }
+  },
+  &quot;minSpan&quot;: 4,
+  &quot;narrowLayout&quot;: { &quot;below&quot;: 8, &quot;name&quot;: &quot;list&quot;, &quot;label&quot;: &quot;List&quot; },
+  &quot;query&quot;: {
+    &quot;channels&quot;: [&quot;fh_journal&quot;],
+    &quot;status&quot;: [&quot;open&quot;],
+    &quot;orderBy&quot;: &quot;date&quot;,
+    &quot;sort&quot;: &quot;desc&quot;,
+    &quot;limit&quot;: 3,
+    &quot;maxLimit&quot;: 6,
+    &quot;controls&quot;: {
+      &quot;topic&quot;: { &quot;type&quot;: &quot;category&quot;, &quot;label&quot;: &quot;Topic&quot;, &quot;group&quot;: &quot;Fernhaven topics&quot; },
+      &quot;limit&quot;: { &quot;type&quot;: &quot;limit&quot;, &quot;label&quot;: &quot;How many&quot; }
+    },
+    &quot;hideHeadingWhenEmpty&quot;: true
+  }
+}
+</code></pre>
+<h4 id="latest_entriescomponenttwig"><a class="anchor" href="#latest_entriescomponenttwig" aria-hidden="true">#</a><code>latest_entries.component.twig</code></h4>
+<pre><code class="language-twig">&lt;div class=&quot;stack&quot;&gt;
+  {% if vfb.field.heading %}&lt;h2 data-vfb-field=&quot;heading&quot;&gt;{{ vfb.field.heading }}&lt;/h2&gt;{% endif %}
+  &lt;ul class=&quot;{% if vfb.narrow == 'list' %}stack{% else %}grid-3{% endif %}&quot; {{ vfb.stagger }}&gt;
+    {% for entry in vfb.entries %}
+    &lt;li class=&quot;card&quot; {{ vfb.attrs }}&gt;
+      &lt;p class=&quot;small&quot;&gt;{{ entry.postDate|date('M j, Y') }}&lt;/p&gt;
+      &lt;h3&gt;&lt;a href=&quot;{{ entry.url }}&quot;&gt;{{ entry.title }}&lt;/a&gt;&lt;/h3&gt;
+      {% if entry.excerpt %}&lt;p class=&quot;small&quot;&gt;{{ entry.excerpt }}&lt;/p&gt;{% endif %}
+    &lt;/li&gt;
+    {% endfor %}
+  &lt;/ul&gt;
+&lt;/div&gt;
+</code></pre>
+<h3 id="picked-entries"><a class="anchor" href="#picked-entries" aria-hidden="true">#</a>Picked entries</h3>
+<p>An <code>entries</code> field lets editors hand-pick entries (featured products, related stories) and put
+them in order. The partial loops over them with the same <code>{% for entry in vfb.entries %}</code> loop
+and keys as a query component (<a href="pages.html#picked-entries">Pages</a>), in the editor's order. You fix
+the sections and statuses; editors search those, pick, reorder and remove.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key on the field</th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>channels</code></td>
+<td>required</td>
+<td>Section handles editors pick from.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>optional</td>
+<td><code>[&quot;open&quot;]</code>, the default: entries are picked and shown while they're live.</td>
+</tr>
+<tr>
+<td><code>max</code></td>
+<td>required</td>
+<td>The most editors may pick. At most 50.</td>
+</tr>
+<tr>
+<td><code>min</code></td>
+<td>optional</td>
+<td>The fewest (0, the default).</td>
+</tr>
+<tr>
+<td><code>fields</code></td>
+<td>optional</td>
+<td>Custom fields to have in <code>vfb.entries</code>, as a query's <code>fields</code>: <code>{&quot;excerpt&quot;: &quot;fh_lede&quot;}</code> gives <code>entry.excerpt</code>. Each must be a field in one of the sections' entry types.</td>
+</tr>
+<tr>
+<td><code>hideHeadingWhenEmpty</code></td>
+<td>optional</td>
+<td><code>true</code>: when nothing is picked, or none of the picks can be shown, the component isn't rendered at all, heading included.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The rules:</p>
+<ul>
+<li><strong>One loop per component.</strong> A component has at most one <code>entries</code> field, and one with an
+<code>entries</code> field can't also have a <code>query</code> (or <code>children</code>), so <code>vfb.entries</code> always means one
+list. An <code>entries</code> field on a section shell is refused too.</li>
+<li><strong>Not inline</strong>, and its <code>default</code> is <code>[]</code>: entry IDs differ from site to site.</li>
+<li><strong>Verify</strong> checks the sections exist on the site and each mapped field belongs to one of them,
+as for queries.</li>
+<li>Too few or too many picks (<code>min</code>, <code>max</code>) and a pick that can't be shown any more (deleted, or
+moved to another section or site) are content problems: they follow the field's &quot;When the page
+has problems&quot; setting, and the page renders without them
+(<a href="pages.html#content-and-integrity-problems">Pages</a>).</li>
+<li>A pick that's disabled, scheduled or expired is only switched off: the page renders without
+it, and it's no problem at all. It shows again when the entry is live again, so disabling an
+entry never stops a page from saving.</li>
+</ul>
+<h4 id="featured_entriescomponentjson"><a class="anchor" href="#featured_entriescomponentjson" aria-hidden="true">#</a><code>featured_entries.component.json</code></h4>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;featured_entries&quot;,
+  &quot;label&quot;: &quot;Featured stories&quot;,
+  &quot;description&quot;: &quot;Journal stories you pick and order yourself.&quot;,
+  &quot;icon&quot;: &quot;star&quot;,
+  &quot;version&quot;: 1,
+  &quot;fields&quot;: [
+    { &quot;name&quot;: &quot;heading&quot;, &quot;label&quot;: &quot;Heading&quot;, &quot;type&quot;: &quot;text&quot;, &quot;default&quot;: &quot;Featured stories&quot;, &quot;inline&quot;: true },
+    {
+      &quot;name&quot;: &quot;stories&quot;,
+      &quot;label&quot;: &quot;Stories&quot;,
+      &quot;type&quot;: &quot;entries&quot;,
+      &quot;instructions&quot;: &quot;Pick up to six journal stories; they show in this order.&quot;,
+      &quot;channels&quot;: [&quot;fh_journal&quot;],
+      &quot;status&quot;: [&quot;open&quot;],
+      &quot;max&quot;: 6,
+      &quot;fields&quot;: { &quot;excerpt&quot;: &quot;fh_lede&quot; },
+      &quot;hideHeadingWhenEmpty&quot;: true
+    }
+  ],
+  &quot;appearance&quot;: {
+    &quot;variant&quot;: { &quot;label&quot;: &quot;Card style&quot;, &quot;group&quot;: &quot;card&quot;, &quot;default&quot;: &quot;card:flat&quot; }
+  },
+  &quot;minSpan&quot;: 4,
+  &quot;narrowLayout&quot;: { &quot;below&quot;: 8, &quot;name&quot;: &quot;list&quot;, &quot;label&quot;: &quot;List&quot; }
+}
+</code></pre>
+<p>Its partial is <code>latest_entries</code>' markup: the same <code>vfb.entries</code> loop.</p>
+<h2 id="patterns"><a class="anchor" href="#patterns" aria-hidden="true">#</a>Patterns</h2>
+<p>A pattern (<code>patterns/*.pattern.json</code>) is a saved piece of a page that editors insert whole. It has
+the common keys and:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lock</code></td>
+<td>required</td>
+<td><code>locked</code>: inserted as is; editors change only its words, links and images (field values), never its parts, layouts or appearance. <code>structured</code>: the same, but editors may also change the appearance options in <code>editable</code>. <code>open</code>: a starting point, freely editable once inserted. A page's copy records the pattern, its version and its lock (<a href="pages.html#whats-checked">Pages</a>).</td>
+</tr>
+<tr>
+<td><code>root</code></td>
+<td>required</td>
+<td><code>section</code>: the tree is a list of sections. <code>content</code>: the tree is anything a column holds (components, containers, layouts), for any column wide enough.</td>
+</tr>
+<tr>
+<td><code>editable</code></td>
+<td>structured only</td>
+<td>The appearance options editors may still change: <code>look</code>, <code>variant</code>, a control name (<code>space_above</code>, <code>entrance</code>, <code>interaction</code>, <code>stagger</code>: <code>entrance</code> covers the layouts' too) offered by a part in the tree, <code>order</code> (a layout's phone order), or <code>swap</code> (a copy may swap or reverse a layout's columns, the mirror of the pattern's: the columns in reverse order, their widths turned round and the phone order flipped; <a href="editing.html#swapping-sides">Swapping sides</a>). <code>order</code> and <code>swap</code> are for a pattern with a layout of two or more columns.</td>
+</tr>
+<tr>
+<td><code>tree</code></td>
+<td>required</td>
+<td>The pattern itself, in the <a href="#trees">tree shape</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A content pattern fits only where every preset and component in it fits. Verify works out the
+narrowest slot it fits.</p>
+<h3 id="saved-patterns"><a class="anchor" href="#saved-patterns" aria-hidden="true">#</a>Saved patterns</h3>
+<p>Patterns don't have to start as files. In the page editor, a user with <strong>Save patterns</strong> (admins,
+and user groups given it in <strong>Settings › Users › User Groups</strong>, under Variflow Builder) can select
+a section, or items side by side in a column, and choose <strong>Save as pattern</strong>
+(<a href="editing.html#saving-a-pattern">Editing pages</a>). The pattern is stored in the database (Builder's
+<code>variflow_builder_patterns</code> table), for the site it was saved on, not in <code>_sections/</code>, and from
+then on it's a pattern like yours:</p>
+<ul>
+<li>It's checked exactly as a pattern file is (the same schema rules, the live token build, fit and
+depth, parts that exist), and it can't hold HTML: plain text fields hold words, rich text only
+what the editor's rich text makes.</li>
+<li>The Library offers it in every Builder field on its site that allows it, next to the file
+patterns, marked <strong>Saved</strong>; copies follow its lock; verify checks it (its &quot;file&quot; is
+<code>saved:&lt;name&gt;</code>); Variflow Builder › Parts lists it.</li>
+<li><strong>Variflow Builder › Saved patterns</strong> in the control panel lists each site's saved patterns with
+their lock, version, where they're used (and how many copies are out of date) and who saved
+them, and lets users with Save patterns change the label, description, icon, thumbnail and lock
+(and the name, while no page uses it), edit the tree in the page editor (&quot;Edit tree&quot;, in Plan),
+or delete one. A new lock or a new tree is a new version. Deleting a pattern leaves its copies
+on pages as they are, open.</li>
+<li>Saved patterns aren't in project config: they're content of the install they were saved on. To
+take one to another environment, <a href="#exporting-a-saved-pattern">export it</a> and deploy the file.</li>
+</ul>
+<h3 id="name-clashes"><a class="anchor" href="#name-clashes" aria-hidden="true">#</a>Name clashes</h3>
+<p>A pattern's name is unique on the site, file and saved patterns together:</p>
+<ul>
+<li>Saving a pattern in the editor with a file pattern's name is refused (&quot;the file would win&quot;).</li>
+<li>If a pattern file appears later with a saved pattern's name (you exported it, or a colleague
+added one), <strong>the file wins</strong>: the saved one isn't used, and verify warns
+(<code>saved_shadowed</code>), naming the file and the saved pattern. Builder › Saved patterns says so on the
+saved one. Delete the saved one (Builder › Saved patterns, or <code>export-pattern --delete-db</code>), or rename
+it.</li>
+</ul>
+<p>Copies on pages find their pattern by its name, so a saved pattern's name can't change once a
+page uses it.</p>
+<h3 id="exporting-a-saved-pattern"><a class="anchor" href="#exporting-a-saved-pattern" aria-hidden="true">#</a>Exporting a saved pattern</h3>
+<p>To keep a saved pattern in version control, write it to a file:</p>
+<pre><code class="language-sh">php craft variflow-builder/export-pattern newsletter
+# writes templates/_sections/patterns/newsletter.pattern.json
+</code></pre>
+<p>The file is in this format, with the pattern's version, lock, editable options and tree; commit it
+and deploy it like your other parts. <a href="verify.html#exporting-a-saved-pattern">Verifying parts</a> has the
+options (<code>--site</code>, <code>--out</code>, <code>--force</code>, <code>--delete-db</code>) and exit codes. Once the file is in place,
+<code>--delete-db</code> (or deleting the saved one) lets the file take over: copies keep working, because the
+name is the same.</p>
+<h4 id="newsletter_cardpatternjson"><a class="anchor" href="#newsletter_cardpatternjson" aria-hidden="true">#</a><code>newsletter_card.pattern.json</code></h4>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;newsletter_card&quot;,
+  &quot;label&quot;: &quot;Newsletter card&quot;,
+  &quot;description&quot;: &quot;A card asking readers to sign up for the letter. Goes in any column.&quot;,
+  &quot;icon&quot;: &quot;envelope&quot;,
+  &quot;version&quot;: 1,
+  &quot;lock&quot;: &quot;structured&quot;,
+  &quot;root&quot;: &quot;content&quot;,
+  &quot;editable&quot;: [&quot;look&quot;, &quot;variant&quot;],
+  &quot;tree&quot;: [
+    {
+      &quot;type&quot;: &quot;card&quot;,
+      &quot;variant&quot;: &quot;card:raised&quot;,
+      &quot;look&quot;: &quot;scheme:brand&quot;,
+      &quot;children&quot;: [
+        { &quot;type&quot;: &quot;heading&quot;, &quot;fields&quot;: { &quot;eyebrow&quot;: &quot;The letter&quot;, &quot;text&quot;: &quot;One email a month, from the shop&quot;, &quot;level&quot;: &quot;h3&quot; } },
+        { &quot;type&quot;: &quot;button&quot;, &quot;variant&quot;: &quot;button:primary&quot;, &quot;fields&quot;: { &quot;link&quot;: { &quot;url&quot;: &quot;/letter&quot;, &quot;label&quot;: &quot;Get the letter&quot; } } }
+      ]
+    }
+  ]
+}
+</code></pre>
+<h4 id="home_heropatternjson"><a class="anchor" href="#home_heropatternjson" aria-hidden="true">#</a><code>home_hero.pattern.json</code></h4>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;home_hero&quot;,
+  &quot;label&quot;: &quot;Home hero&quot;,
+  &quot;description&quot;: &quot;The Home page's hero, as signed off.&quot;,
+  &quot;version&quot;: 1,
+  &quot;lock&quot;: &quot;locked&quot;,
+  &quot;root&quot;: &quot;section&quot;,
+  &quot;tree&quot;: [
+    {
+      &quot;section&quot;: &quot;hero&quot;,
+      &quot;look&quot;: &quot;scheme:light&quot;,
+      &quot;appearance&quot;: { &quot;space_above&quot;: &quot;space.none&quot;, &quot;space_below&quot;: &quot;space.2xl&quot; },
+      &quot;layouts&quot;: [
+        { &quot;preset&quot;: &quot;full&quot;, &quot;columns&quot;: [[{ &quot;type&quot;: &quot;heading&quot;, &quot;fields&quot;: { &quot;text&quot;: &quot;Walk slower. Notice more.&quot;, &quot;level&quot;: &quot;h1&quot; } }]] }
+      ]
+    }
+  ]
+}
+</code></pre>
+<h2 id="trees"><a class="anchor" href="#trees" aria-hidden="true">#</a>Trees</h2>
+<p>Patterns, and sections' starting layouts, are written in the same shape a Builder page stores
+(<a href="pages.html#the-tree">Pages › The tree</a> has all of it):</p>
+<pre><code class="language-json">{&quot;v&quot;: 1, &quot;sections&quot;: [
+  {&quot;id&quot;: &quot;s1&quot;, &quot;section&quot;: &quot;hero&quot;, &quot;pattern&quot;: &quot;home_hero&quot;, &quot;lock&quot;: &quot;locked&quot;, &quot;look&quot;: &quot;scheme:dark&quot;,
+   &quot;appearance&quot;: {&quot;space_below&quot;: &quot;space.2xl&quot;},
+   &quot;layouts&quot;: [{&quot;preset&quot;: &quot;full&quot;, &quot;columns&quot;: [[
+     {&quot;type&quot;: &quot;heading&quot;, &quot;fields&quot;: {&quot;text&quot;: &quot;Gear for the long way round&quot;}},
+     {&quot;type&quot;: &quot;button&quot;, &quot;variant&quot;: &quot;button:primary&quot;, &quot;fields&quot;: {&quot;link&quot;: {&quot;url&quot;: &quot;/shop&quot;, &quot;label&quot;: &quot;Shop now&quot;}}}
+   ]]}]}
+]}
+</code></pre>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Keys</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Section</td>
+<td><code>section</code> (the shell's name) and <code>layouts</code>; optional <code>look</code>, <code>variant</code>, <code>appearance</code>, <code>fields</code>. A page also stores <code>id</code>, and <code>pattern</code>, <code>patternVersion</code>, <code>patternSource</code> and <code>lock</code> on a pattern's copy (<code>detachedFrom</code> on a detached one: <a href="pages.html#the-tree">Pages</a>).</td>
+</tr>
+<tr>
+<td>Layout</td>
+<td><code>preset</code> (a grid preset's name) and <code>columns</code>: one list of items per column of the preset. Optional <code>order</code> (<code>&quot;reverse&quot;</code>) and <code>id</code>.</td>
+</tr>
+<tr>
+<td>Component</td>
+<td><code>type</code> (the component's name); optional <code>look</code>, <code>variant</code>, <code>appearance</code>, <code>fields</code>, <code>children</code> for a container, <code>query</code> for a query component's controls. Optional <code>id</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>look</code> is a scheme reference (<code>&quot;scheme:dark&quot;</code>) and <code>variant</code> a variant reference
+(<code>&quot;button:outline&quot;</code>); the other appearance options go under <code>appearance</code>, by control name, with
+a token name as the value (<code>&quot;space.xl&quot;</code>), or a width for <code>container</code>.</li>
+<li><code>fields</code> holds field values by name, each the right kind for its field.</li>
+<li>Sections are top level only. A section holds layouts. A layout has one list per column. A column
+holds components, containers and further layouts, never a section.</li>
+<li>Layouts nest at most <strong>3 levels</strong> deep (a section's own layouts are level 1). Set <code>maxDepth</code> in
+<code>config/variflow-builder.php</code> to change it; each field has its own <strong>Layout depth</strong> too.</li>
+<li>Everything must fit: a nested preset needs a slot at least its <code>minSlot</code> wide, and a component a
+column at least its <code>minSpan</code>. A 3-across (minSlot 9 on a 12-column grid) fits in an 8/4's wide
+column only if the 8 is 9 or more, so it doesn't.</li>
+</ul>
+<h2 id="partials"><a class="anchor" href="#partials" aria-hidden="true">#</a>Partials</h2>
+<p>The partial beside each section and component schema is a Twig template: Builder renders it with
+the node's values in <code>vfb</code> (<a href="pages.html#partials">Pages › Partials</a> lists every value). In short:
+<code>{{ vfb.attrs }}</code> for the look and variant attributes, <code>{{ vfb.content }}</code> where a section's
+layouts or a container's children go, <code>{{ vfb.field.&lt;name&gt; }}</code> for each field
+(<code>{{ vfb.field.link.url }}</code>, <code>{{ vfb.field.image.alt }}</code>), <code>{{ vfb.appearance.&lt;control&gt; }}</code> for a
+token control's CSS value (<code>var(--vf-space-xl)</code>), <code>{{ vfb.container }}</code>, <code>{{ vfb.narrow }}</code>, and
+in a query component <code>{% for entry in vfb.entries %}</code> and <code>{{ vfb.count }}</code>.</p>
+<pre><code class="language-twig">&lt;a class=&quot;btn&quot; {{ vfb.attrs }} href=&quot;{{ vfb.field.link.url }}&quot; data-vfb-field=&quot;link&quot;&gt;{{ vfb.field.link.label }}&lt;/a&gt;
+</code></pre>
+<p>Partials render in the site's template mode, so your globals, functions and filters work in them.
+Autoescaping is off: Builder's values arrive escaped, and anything else you print needs <code>|e</code>
+(<a href="pages.html#partials">Pages › Partials</a>). Use <code>{# … #}</code> for comments.</p>
+<p>Verify checks that the partial exists, and that:</p>
+<ul>
+<li>every <code>inline</code> field's element carries <code>data-vfb-field=&quot;&lt;name&gt;&quot;</code> (an error if not), and no other
+element does (a warning). Builder takes these markers out of the HTML visitors get;</li>
+<li>a section's or container's partial has <code>{{ vfb.content }}</code>, where its layouts or children go (a
+warning if not).</li>
+</ul>
+<p>A partial with a Twig syntax error renders nothing (the rest of the page renders) and is logged
+(<a href="pages.html#when-somethings-wrong">Pages › When something's wrong</a>).</p>
+<h2 id="previewing-in-the-editor"><a class="anchor" href="#previewing-in-the-editor" aria-hidden="true">#</a>Previewing in the editor</h2>
+<p>The editor's canvas shows the entry's real page through Craft's preview: the first of the entry's
+preview targets with a URL (its section's URI format gives one), rendered by your templates and
+partials. The editor keeps its unsaved page on the server for that preview request, so the canvas
+shows your changes before you save. In that request (and only there: never for visitors, never in
+Craft's own Preview without the editor) Builder adds <code>data-vfb-id</code> to every node's element and
+keeps the <code>data-vfb-field</code> markers, and the page carries a small script that talks to the editor.
+When an editor changes a field or an appearance option, the editor asks the server for just that
+section's HTML and swaps the section's element in place.</p>
+<p><strong><code>data-vfb-field=&quot;&lt;name&gt;&quot;</code></strong> marks the element that shows an <code>inline</code> field, and makes it editable
+on the canvas. Put it on the element that holds only the field's text: the <code>&lt;h2&gt;</code> around
+<code>{{ vfb.field.heading }}</code>, the <code>&lt;a&gt;</code> around a link's label, the <code>&lt;img&gt;</code> or its wrapper for an image.
+Text fields are edited as plain text, rich text as HTML with a small toolbar, images by
+double-click.</p>
+<p><strong><code>&quot;preview&quot;: &quot;reload&quot;</code></strong> is for parts whose markup a page-level script sets up once (a slider, a
+lightbox, a masonry grid) and that would come back from a swap inert. A change anywhere in a section
+holding such a part reloads the whole page instead (keeping the scroll position and the
+selection). The default is <code>&quot;swap&quot;</code>.</p>
+<pre><code class="language-json">{ &quot;name&quot;: &quot;gallery&quot;, &quot;label&quot;: &quot;Gallery&quot;, &quot;description&quot;: &quot;A slider of photos.&quot;, &quot;version&quot;: 1, &quot;preview&quot;: &quot;reload&quot; }
+</code></pre>
+<p>Partials that preview well:</p>
+<ul>
+<li><strong>One outer element.</strong> Builder puts the node's id on it (or on the element with
+<code>{{ vfb.attrs }}</code>), so the canvas can outline it, select it and swap it. A partial that starts
+with text, or has several top-level elements, can't be outlined as a whole.</li>
+<li><strong><code>{{ vfb.attrs }}</code> on that outer element</strong>, so the look, the variant and the id are in one
+place.</li>
+<li><strong>Markers on simple elements.</strong> A <code>data-vfb-field</code> element that also holds other markup (an
+icon, another field) still works, but editing in place can only change its text.</li>
+<li><strong>An empty optional field isn't on the page</strong> when its markup is inside
+<code>{% if vfb.field.… %}</code>. That's right for visitors; editors fill it in from the inspector.</li>
+<li><strong>Styles that don't depend on what came before.</strong> A swapped section is new markup in the same
+place; CSS that targets it by structure keeps working. Scripts that bind to elements once, on
+page load, don't see it: use event delegation, or <code>&quot;preview&quot;: &quot;reload&quot;</code>.</li>
+<li><strong>No IDs that clash.</strong> Two copies of a part on one page mean two of every <code>id</code> in its partial.</li>
+<li><strong><code>{{ vfb.preview }}</code></strong> is <code>y</code> in the canvas, if a partial needs to know.</li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="editing.html"><span>Previous</span>Editing pages</a>
+      <a class="next" href="pages.html"><span>Next</span>Pages</a>
+    </nav>
+    <footer class="foot">Variflow Builder for Craft 1.0.0 · This guide is also in the plugin’s <code>docs/</code> folder as Markdown.</footer>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li class="l2"><a href="#the-folder">The folder</a></li>
+      <li class="l2"><a href="#editing-parts-in-the-control-panel">Editing parts in the control panel</a></li>
+      <li class="l2"><a href="#common-keys">Common keys</a></li>
+      <li class="l3"><a href="#icons">Icons</a></li>
+      <li class="l3"><a href="#your-own-icons">Your own icons</a></li>
+      <li class="l3"><a href="#library-groups">Library groups</a></li>
+      <li class="l3"><a href="#thumbnails">Thumbnails</a></li>
+      <li class="l2"><a href="#fields">Fields</a></li>
+      <li class="l3"><a href="#conditional-fields">Conditional fields</a></li>
+      <li class="l2"><a href="#appearance">Appearance</a></li>
+      <li class="l3"><a href="#motion">Motion</a></li>
+      <li class="l3"><a href="#space-above-and-space-below">Space above and Space below</a></li>
+      <li class="l3"><a href="#tokens-only">Tokens only</a></li>
+      <li class="l2"><a href="#sections">Sections</a></li>
+      <li class="l2"><a href="#components">Components</a></li>
+      <li class="l3"><a href="#parts-that-draw-both-sides-themselves">Parts that draw both sides themselves</a></li>
+      <li class="l3"><a href="#recommended-image-part">Recommended image part</a></li>
+      <li class="l3"><a href="#query-components">Query components</a></li>
+      <li class="l3"><a href="#picked-entries">Picked entries</a></li>
+      <li class="l2"><a href="#patterns">Patterns</a></li>
+      <li class="l3"><a href="#saved-patterns">Saved patterns</a></li>
+      <li class="l3"><a href="#name-clashes">Name clashes</a></li>
+      <li class="l3"><a href="#exporting-a-saved-pattern">Exporting a saved pattern</a></li>
+      <li class="l2"><a href="#trees">Trees</a></li>
+      <li class="l2"><a href="#partials">Partials</a></li>
+      <li class="l2"><a href="#previewing-in-the-editor">Previewing in the editor</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="assets/search-index.js?v=5752ed74"></script>
+<script src="assets/site.js?v=7e8165d6"></script>
+</body>
+</html>

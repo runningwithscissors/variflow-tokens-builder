@@ -1,0 +1,40 @@
+{
+  "name": "card",
+  "label": "Card",
+  "description": "A card holding a few components: Raised, Outline or Flat, in its own scheme or the section's.",
+  "icon": "square",
+  "version": 1,
+  "appearance": {
+    "variant": {
+      "label": "Card style",
+      "group": "component.card",
+      "default": "card:raised"
+    },
+    "look": {
+      "schemes": "all",
+      "default": "inherit"
+    },
+    "entrance": {
+      "allowed": "all",
+      "default": "none"
+    },
+    "interaction": {
+      "allowed": [
+        "lift"
+      ],
+      "default": "none"
+    }
+  },
+  "children": {
+    "accepts": [
+      "heading",
+      "text",
+      "image",
+      "buttons",
+      "button"
+    ],
+    "min": 1,
+    "max": 6
+  },
+  "minSpan": 3
+}

@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pages · Variflow Builder for Craft</title>
+<meta name="description" content="The Variflow Builder field, the page tree, Twig output and every partial variable.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=b0c58182">
+<script>try{var t=localStorage.getItem('vf-docs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Variflow Builder for Craft</span><span class="ver">1.0.0</span></a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs" aria-controls="results" aria-expanded="false">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <button class="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+
+<div class="wrap">
+  <nav id="nav" class="nav" aria-label="Documentation">
+    <p class="nav-group">Start</p>
+    <ul>
+      <li><a href="index.html">Introduction</a></li>
+      <li><a href="editing.html">Editing pages</a></li>
+    </ul>
+    <p class="nav-group">Developers</p>
+    <ul>
+      <li><a href="parts.html">Parts</a></li>
+      <li><a href="pages.html" aria-current="page">Pages</a></li>
+      <li><a href="without-tokens.html">Without Variflow Tokens</a></li>
+      <li><a href="byo-css.html">Bring your own CSS</a></li>
+      <li><a href="verify.html">Verifying parts</a></li>
+    </ul>
+    <p class="nav-group">Reference</p>
+    <ul>
+      <li><a href="changelog.html">Changelog</a></li>
+      <li><a href="license.html">Licence</a></li>
+    </ul>
+  </nav>
+
+  <main id="content" class="content">
+    <h1>Pages</h1>
+    <article class="prose">
+<p>A Builder page is one <strong>Builder field</strong> on an entry. The field stores the page as a tree of your
+<a href="parts.html">parts</a>: sections, the layouts in them and the components in those. Output the field in
+Twig and it renders the tree with your partials, so the HTML is always your own markup, styled by
+your design tokens.</p>
+<h2 id="getting-a-page-on-the-site"><a class="anchor" href="#getting-a-page-on-the-site" aria-hidden="true">#</a>Getting a page on the site</h2>
+<ol>
+<li><strong>Parts.</strong> Write section shells and components in <code>templates/_sections/</code> (<a href="parts.html">Parts</a>),
+and run <code>php craft variflow-builder/verify</code>.</li>
+<li><strong>The field.</strong> In <strong>Settings › Fields</strong>, add a field of type <strong>Variflow Builder</strong> (settings
+below), and add it to the field layout of the entry types that have pages.</li>
+<li><strong>The template.</strong> Output it in the entry's template, with Variflow Tokens' CSS, layout
+stylesheet and (for <a href="#motion">motion</a>) motion stylesheet in the page's <code>&lt;head&gt;</code>:</li>
+</ol>
+<pre><code class="language-twig">&lt;head&gt;
+  {{ variflowCss() }}
+  {{ variflowLayoutCss() }}
+  {{ variflowMotionCss() }}
+&lt;/head&gt;
+&lt;body&gt;
+  {{ entry.pageBuilder }}
+&lt;/body&gt;
+</code></pre>
+<p>Without Variflow Tokens (<a href="without-tokens.html">Without Variflow Tokens</a>), the <code>&lt;head&gt;</code> has your
+stylesheet and Builder's (the design's variables, the layouts and motion):</p>
+<pre><code class="language-twig">&lt;head&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;/css/site.css&quot;&gt;
+  {{ variflowBuilderCss() }}
+&lt;/head&gt;
+</code></pre>
+<p><code>pageBuilder</code> is the field's handle; use yours. For the editor's live canvas, the entry's section
+needs a URI format or a preview target (<a href="editing.html#when-the-canvas-cant-show-the-page">Editing pages</a>).</p>
+<h2 id="the-builder-field"><a class="anchor" href="#the-builder-field" aria-hidden="true">#</a>The Builder field</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th></th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Section shells</td>
+<td>The shells editors may add. All ticked means all, including shells added later.</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>The components editors may add, ticked by <a href="parts.html#library-groups">Library group</a>. All ticked means all, including components added later. See <a href="#components-and-layouts-per-field">Components and layouts per field</a>.</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Layouts</td>
+<td><strong>Any</strong> (every preset, and custom widths where Column dividers allow), <strong>Only these</strong> (the presets ticked) or <strong>None: content stacks in one column</strong>.</td>
+<td>Any</td>
+</tr>
+<tr>
+<td>Section patterns</td>
+<td>The section patterns editors may insert. A pattern holding a component or layout the field doesn't allow can't be ticked; the form says why. All the others ticked means all.</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Open sections</td>
+<td>Whether editors may add sections that don't come from a pattern.</td>
+<td>Off</td>
+</tr>
+<tr>
+<td>Default section</td>
+<td>The shell of the new section a drop outside any section makes (<a href="editing.html#dragging-and-dropping">dragging</a> a component onto page area). None: no such drops. Needs Open sections.</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Layout depth</td>
+<td>How many levels layouts may nest; a section's own layouts are level 1. Up to 6.</td>
+<td>3, or <code>maxDepth</code> in <code>config/variflow-builder.php</code></td>
+</tr>
+<tr>
+<td>Column dividers</td>
+<td>Dragging a <a href="editing.html#resizing-columns">column divider</a>: snap to the layout presets, or also (holding Alt/⌥) to any whole grid column, stored as custom spans (below).</td>
+<td>Presets only</td>
+</tr>
+<tr>
+<td>Allow detaching</td>
+<td>Whether editors may detach a locked or structured pattern copy.</td>
+<td>Off</td>
+</tr>
+<tr>
+<td>When the page has problems</td>
+<td>What Craft's Save does with a page that has <a href="#content-and-integrity-problems">content problems</a>: <strong>Refuse to save</strong>; <strong>Save only while the entry isn't live</strong>; or <strong>Save and warn</strong> (always save). Integrity problems always refuse the save.</td>
+<td>Save only while the entry isn't live</td>
+</tr>
+</tbody>
+</table></div>
+<p>The form lists the parts and presets of the primary site's live build. The shell, pattern and
+open-section rules apply to what an editor adds or changes; a section already on a page stays when
+you change them. Field settings are in project config, like any field's.</p>
+<p><strong>Sites.</strong> A Builder field is translated per site by default (Craft's <strong>Translation Method</strong>): each
+site has its own page, checked against that site's live token build, since sites may have
+different token files. If you share a page across sites, it must pass on every one of them: Craft
+refuses the save for the site where it doesn't.</p>
+<h3 id="components-and-layouts-per-field"><a class="anchor" href="#components-and-layouts-per-field" aria-hidden="true">#</a>Components and layouts per field</h3>
+<p>One design system can serve fields that need different amounts of freedom: an article body that
+takes only text, images and video in one column, and a landing page that takes everything. Each
+Builder field says which components and layouts its editors may use.</p>
+<ul>
+<li><strong>Components.</strong> Tick the ones editors may add. The editor's Library, its add menus, drag and
+drop, the start prompt and the Tokens tab offer only those, and only the Library groups that
+have one. A pattern holding a component the field doesn't allow is listed greyed out, saying
+why, and can't be inserted. Duplicate and <strong>Save as pattern</strong> don't copy what the field doesn't
+allow, and detaching a pattern copy doesn't get round it.</li>
+<li><strong>Layouts: Only these.</strong> Editors choose among the ticked presets (new sections, the preset
+picker, column dividers, side drops); custom widths aren't offered. A blank section starts with
+<strong>Full width</strong> if it's ticked and its shell takes it, else the first preset both allow.</li>
+<li><strong>Layouts: None (single-column mode).</strong> Content stacks in one column. A section always holds
+one full-width layout (Builder's tree keeps that layer), which editors can't change: they can't
+add, split or resize layouts or columns, nothing nests, and the Library's Layouts group, the
+column dividers, side drops and the preset picker are hidden. Shells that start with columns
+(a call to action's 8/4, say) can't be the field's default section, and their blank sections
+can't be added.</li>
+<li><strong>What's checked when you save the settings.</strong> A ticked section pattern must hold only what the
+field allows, the default section's shell must be one editors can make here, and <strong>Only these</strong>
+needs at least one preset ticked.</li>
+</ul>
+<p><strong>Existing content is never removed.</strong> Tighten a field and its pages keep what they hold: they
+render exactly as before. In the editor, a part the field no longer allows is marked <strong>Not
+allowed in this field</strong> in Plan and listed in the publish check with <strong>Remove</strong> (inside a locked
+or structured pattern copy, or a shell whose content is fixed, Remove takes the copy or the
+section, since editors can't take a part out of those). Saving follows the field's <strong>When the
+page has problems</strong> setting, like any other content problem. A part that's new in the save (an
+editor can't add one; only a crafted request could) is refused.</p>
+<h3 id="limits-per-page"><a class="anchor" href="#limits-per-page" aria-hidden="true">#</a>Limits per page</h3>
+<p>A field can also say how many of something a page may hold: one hero, two quotes, at most six
+sections.</p>
+<ul>
+<li><strong>At most [ ] per page</strong>, beside each section shell and component in the field's settings: a
+whole number from 1 to 99 (1: only once). Blank is no limit.</li>
+<li><strong>Most sections per page</strong>, after the section shells: the same, for all sections.</li>
+<li><strong>Counting</strong> is over the whole page, pattern copies included: a copy counts by what it holds (a
+hero pattern adds a hero). Layouts are never limited. Moving a part never counts as adding it.</li>
+<li><strong>In the editor</strong>, a Library item at its limit is greyed out and says so (<strong>Only 1 per page: in
+use</strong>, <strong>At most 3 sections per page: all in use</strong>); one under its limit shows how many are used
+on Comfortable cards (<strong>1 of 2 used</strong>). A pattern that would go over is greyed out with why.
+Inserting, the start prompt, drag and drop, <strong>Duplicate</strong> (the inspector's and the canvas
+toolbar's) and a new section from a drop all respect the limits, and the editor's endpoints
+refuse what would go over.</li>
+<li><strong>What's checked when you save the settings.</strong> Each limit is 1–99 or blank. A section pattern
+holding more of a part (or more sections) than the field allows on a page can't be ticked, and
+the form says why.</li>
+</ul>
+<p><strong>Existing content is never removed.</strong> A page already over a limit keeps everything and renders as
+before. The extras (those after the first N, top to bottom and left to right) are marked <strong>Over
+this field's limit</strong> in Plan and listed in the publish check, saying the limit (&quot;Over this field's
+limit: 1 Hero per page.&quot;), with <strong>Remove</strong> (a section goes whole; a part inside a locked copy
+takes the copy). Saving follows the field's <strong>When the page has problems</strong> setting. An extra
+that's new in the save is refused in every mode, and a new one added above kept ones is the extra
+itself, so adding can't push an old one out.</p>
+<p><strong>Storage.</strong> The page is JSON in the field's own column of Craft's content. Only part names, token
+references, field values and query settings are stored, never HTML. A page with no sections
+stores nothing, so the field is empty. The words in its text fields go into Craft's search index,
+so a search for an entry finds the words on its page.</p>
+<p><strong>Saving</strong> checks the whole page against the parts and the live token build (below) and, by the
+field's <strong>When the page has problems</strong> setting, refuses it with a message for each problem on the
+field, naming the node:</p>
+<pre><code>Section 2 (Section) › layout 1 (full) › column 1 › item 2: Sections are top level only: a column can't hold a section.
+Section 1 (Section) › appearance accent: &quot;#ff0000&quot; is a colour. Pick a token from color.
+</code></pre>
+<h3 id="content-and-integrity-problems"><a class="anchor" href="#content-and-integrity-problems" aria-hidden="true">#</a>Content and integrity problems</h3>
+<p>Problems come in two kinds.</p>
+<p><strong>Content problems</strong> mean the page isn't finished. It still renders: what's there shows, an
+empty required field renders an empty element (or nothing), a query limit out of range is held
+to <code>maxLimit</code>. These follow the field's <strong>When the page has problems</strong> setting:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A required field is empty</td>
+<td><code>required</code></td>
+</tr>
+<tr>
+<td>A container holds fewer (or more) items than its schema asks for</td>
+<td><code>children_count</code></td>
+</tr>
+<tr>
+<td>Text longer than its field's <code>maxLength</code></td>
+<td><code>too_long</code></td>
+</tr>
+<tr>
+<td>A number outside its field's <code>min</code> and <code>max</code></td>
+<td><code>out_of_range</code></td>
+</tr>
+<tr>
+<td>A query control's <code>limit</code> outside 1 to <code>maxLimit</code></td>
+<td><code>limit_range</code></td>
+</tr>
+<tr>
+<td>A query control's category isn't in its group</td>
+<td><code>category_missing</code></td>
+</tr>
+<tr>
+<td>A component in a column narrower than its <code>minSpan</code></td>
+<td><code>too_narrow</code></td>
+</tr>
+<tr>
+<td>An <code>entries</code> field picks fewer than its <code>min</code> or more than its <code>max</code> (the first <code>max</code> render)</td>
+<td><code>entries_count</code></td>
+</tr>
+<tr>
+<td>A picked entry can't be shown: deleted, or in another section or site (the page renders without it). A disabled, scheduled or expired pick is only switched off: no problem</td>
+<td><code>entry_unavailable</code></td>
+</tr>
+<tr>
+<td>A section with nothing in it: no components in its layouts and none of its own text, link, image or picks fields filled in (it renders as its empty shell)</td>
+<td><code>empty_section</code></td>
+</tr>
+<tr>
+<td>A component or layout the field doesn't allow (any more), already on the page (<a href="#components-and-layouts-per-field">per field</a>)</td>
+<td><code>component_not_allowed</code>, <code>layout_not_allowed</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>An empty column isn't a problem: it renders as blank space beside the other columns, which can
+be what the editor wants. The editor lists it as advice, with a fix that removes the column. An
+empty section's columns aren't listed one by one. Empty sections and columns in a locked or
+structured pattern copy, or in a shell whose content is fixed, aren't listed at all: their
+structure is the pattern's or the shell's, and editors can't remove them.</p>
+<p>Before the entry goes live, the editor lists these with a one-click fix where there is one
+(<a href="editing.html#publish-checks">Editing pages › Publish checks</a>).</p>
+<p><strong>Integrity problems</strong> are everything else, and always refuse the save, whatever the setting:
+they could break rendering or token safety, and the editor never makes them (only hand-edited
+JSON, or parts and tokens that changed under the page). They include malformed JSON and a tree
+of the wrong shape (unknown keys, so no HTML can be put in the tree; values of the wrong type;
+sections in columns), unknown parts and presets, free styling values (<code>#ff0000</code>) and tokens or
+schemes the live build doesn't have, layouts the grid can't hold (columns that don't match the
+preset, the depth cap, a preset too wide for its slot), ids, the field's rules for what editors
+add (allowed shells and patterns, open sections, and a component or layout it doesn't allow that's
+new in this save: <code>new_component_not_allowed</code>, <code>new_layout_not_allowed</code>), and the lock rules on
+pattern copies and fixed shells.</p>
+<p><strong>A value that can't be read at all</strong> (broken JSON from a GraphQL mutation, an import or a
+hand-edited request) is refused the same way: &quot;The page couldn't be read, so nothing was saved&quot;,
+with the reason, so it never replaces the stored page with an empty one. Until it's fixed, the
+field renders nothing and the reason goes to Craft's log.</p>
+<p>The setting's three choices:</p>
+<ul>
+<li><strong>Refuse to save:</strong> any problem refuses the save.</li>
+<li><strong>Save only while the entry isn't live</strong> (the default for a new field): content problems are
+allowed while what's being saved isn't the live entry: a draft, or an entry that's disabled
+(for the site). Saving the entry itself, enabled, refuses them.</li>
+<li><strong>Save and warn:</strong> content problems never stop the save.</li>
+</ul>
+<p>When a save goes through with problems, nothing else changes: the editor still shows each problem
+on its node, Variflow Tokens' usage is recorded as for any save, and the page renders what it has.</p>
+<p><strong>For development</strong>, <code>'saveWithProblems' =&gt; true</code> in <code>config/variflow-builder.php</code> makes every
+Builder field on the site <strong>Save and warn</strong>, whatever its setting says. Integrity problems are
+still refused. Use it while page structure and templates are changing; leave it out in
+production.</p>
+<p><strong>Drafts, revisions and statuses</strong> work as for any field: a draft holds its own page, a revision
+holds the page as it was, and reverting to a revision brings the page back. Variflow Tokens'
+usage is recorded when the entry itself is saved, not its drafts.</p>
+<p><strong>The entry's edit page</strong> shows the field as one button, <strong>Edit the page</strong>, with how many
+sections the page has (or the field's problem, if the editor can't open). It opens the page
+editor over the edit page (<a href="editing.html">Editing pages</a>). The editor writes the tree into the
+field as you work; Craft's Save saves it. With <code>'jsonEditor' =&gt; true</code> in
+<code>config/variflow-builder.php</code>, developers also get <strong>Edit JSON</strong> in the editor's toolbar; what
+they apply is checked like any other change.</p>
+<p><strong>Inside a Matrix field.</strong> A Builder field can sit in a Matrix field's entry type, so one entry
+holds several pages (nested entries). Each nested page is saved, checked and counted in usage
+like any other, and refused with its problems shown on the nested entry. Render it through the
+Matrix field: <code>{% for block in entry.blocks.all() %}{{ block.page }}{% endfor %}</code>. The live canvas
+needs the entry being edited to have a preview target of its own, which nested entries don't, so
+there the editor opens in Plan.</p>
+<p>The editor's scripts come with the plugin and are published to Craft's <code>cpresources</code> like any
+plugin's. Editors need no Builder permission: anyone who may save the entry may edit its page
+(<a href="index.html#who-can-do-what">Who can do what</a>).</p>
+<h2 id="the-tree"><a class="anchor" href="#the-tree" aria-hidden="true">#</a>The tree</h2>
+<pre><code class="language-json">{&quot;v&quot;: 1, &quot;sections&quot;: [
+  {&quot;id&quot;: &quot;s1&quot;, &quot;section&quot;: &quot;hero&quot;, &quot;pattern&quot;: &quot;home_hero&quot;, &quot;patternVersion&quot;: 1, &quot;lock&quot;: &quot;locked&quot;,
+   &quot;look&quot;: &quot;scheme:light&quot;, &quot;appearance&quot;: {&quot;space_below&quot;: &quot;space.2xl&quot;},
+   &quot;fields&quot;: {&quot;caption&quot;: &quot;The Hoh valley in November rain&quot;},
+   &quot;layouts&quot;: [
+     {&quot;id&quot;: &quot;l2&quot;, &quot;preset&quot;: &quot;full&quot;, &quot;columns&quot;: [[
+       {&quot;id&quot;: &quot;c3&quot;, &quot;type&quot;: &quot;heading&quot;, &quot;fields&quot;: {&quot;text&quot;: &quot;Walk slower. Notice more.&quot;, &quot;level&quot;: &quot;h1&quot;}},
+       {&quot;id&quot;: &quot;c4&quot;, &quot;type&quot;: &quot;button&quot;, &quot;variant&quot;: &quot;button:outline&quot;, &quot;fields&quot;: {&quot;link&quot;: {&quot;url&quot;: &quot;/shop&quot;, &quot;label&quot;: &quot;Shop&quot;}}}
+     ]]}
+   ]}
+]}
+</code></pre>
+<p>The tree is the same as Builder for ExpressionEngine's, so a page's JSON moves between the two.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Keys</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Page</td>
+<td><code>v</code> (the tree's version, 1) and <code>sections</code>.</td>
+</tr>
+<tr>
+<td>Section</td>
+<td><code>id</code>, <code>section</code> (the shell), <code>layouts</code>; optional <code>look</code>, <code>variant</code>, <code>appearance</code>, <code>fields</code>. A copy of a pattern also has <code>pattern</code>, <code>patternVersion</code>, <code>patternSource</code> and <code>lock</code>; a detached copy <code>detachedFrom</code> instead (below).</td>
+</tr>
+<tr>
+<td>Layout</td>
+<td><code>id</code>, <code>preset</code> (a grid preset's name), <code>columns</code> (one list of items per column of the preset); optional <code>order</code> (below). Or custom spans: <code>&quot;preset&quot;: &quot;custom&quot;</code> with <code>spans</code> (below).</td>
+</tr>
+<tr>
+<td>Component</td>
+<td><code>id</code>, <code>type</code> (the component); optional <code>fields</code>, <code>look</code>, <code>variant</code>, <code>appearance</code>, <code>children</code> (a container's components), <code>query</code> (a query component's controls), and <code>pattern</code>, <code>patternVersion</code> and <code>patternSource</code> for a copy of a content pattern (or <code>detachedFrom</code>).</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>
+<p><strong>Ids</strong> are Builder's: every node has one, unique on the page, and it never changes while the
+node exists. Tokens' usage list, the live canvas and pattern copies rely on them. A tree
+without ids (a pattern, a JSON file) gets them when it's saved.</p>
+</li>
+<li>
+<p><code>look</code> is a scheme reference (<code>&quot;scheme:dark&quot;</code>), <code>variant</code> a component variant
+(<code>&quot;button:outline&quot;</code>), and the other appearance options are under <code>appearance</code> by control name:
+a token (<code>&quot;space.xl&quot;</code>), or a width for <code>container</code>. Nothing else: no colours, sizes or fonts.</p>
+</li>
+<li>
+<p><code>fields</code> holds field values by name: a string, a link <code>{&quot;url&quot;, &quot;label&quot;}</code>, an image (an asset
+ID, a URL or site path, or <code>asset:&lt;name&gt;</code>; <code>{&quot;file&quot;: …, &quot;alt&quot;: &quot;…&quot;}</code> when the editor gave it alt
+text), <code>true</code>/<code>false</code>, a number.</p>
+</li>
+<li>
+<p><strong>Pattern copies</strong> record where they came from: <code>pattern</code> (its name), <code>patternVersion</code> (its
+version when inserted) and <code>patternSource</code>: <code>&quot;file&quot;</code> for a pattern file, <code>&quot;db&quot;</code> for a pattern
+saved in the editor. The name is what links a copy to its pattern, so a copy keeps working
+when a saved pattern is exported and the file takes over. A section copy also stores its
+<code>lock</code>. Each item of a content pattern's copy carries the same three keys.</p>
+</li>
+<li>
+<p><strong>A detached copy</strong> (Detach in the editor, where the field allows it) is open: it keeps where it
+came from, for reports, and nothing else of the link:</p>
+<pre><code class="language-json">{&quot;id&quot;: &quot;s4&quot;, &quot;section&quot;: &quot;cta&quot;, &quot;detachedFrom&quot;: {&quot;pattern&quot;: &quot;newsletter&quot;, &quot;version&quot;: 2, &quot;source&quot;: &quot;db&quot;}, &quot;layouts&quot;: []}
+</code></pre>
+<p>A node has <code>pattern</code> or <code>detachedFrom</code>, never both.</p>
+</li>
+<li>
+<p>An <strong><code>entries</code></strong> field's value is the picked entries' IDs, in the editor's order:
+<code>&quot;fields&quot;: {&quot;stories&quot;: [1657, 1702, 1658]}</code>, <code>[]</code> when nothing's picked. Only IDs: no titles,
+no URLs, so a renamed or moved entry stays picked. IDs are whole numbers above 0, each once
+(anything else is an integrity problem); too few or too many, or an entry that can't be shown
+any more, are content problems (<a href="#picked-entries">Picked entries</a>). A pattern keeps the IDs as
+they are: on another site or install, they're that install's IDs (usually other entries, or
+none).</p>
+</li>
+<li>
+<p><code>query</code> holds a query component's control values: <code>{&quot;topic&quot;: &quot;trips&quot;, &quot;limit&quot;: 4}</code>. A category
+is its ID or slug (a list of them when the control is <code>multiple</code>), or <code>null</code> for any.</p>
+</li>
+<li>
+<p><strong><code>order</code></strong> is a layout's phone order: <code>&quot;reverse&quot;</code> stacks its columns last column first when
+they stack (on phones), and left out they stack in order. It's what the editor's <strong>On phones</strong>
+sets (<a href="editing.html#phone-order">Editing pages</a>): <strong>In order</strong> or <strong>Last column first</strong>. Those are
+the only two, whatever the number of columns: a 3-across set to Last column first stacks 3, 2,</p>
+<ol>
+<li>It renders as <code>data-vf-order=&quot;reverse&quot;</code>, which Variflow Tokens' layout stylesheet lays out.
+It's appearance: a locked pattern copy keeps its pattern's, and a structured copy may change it
+when the pattern lists <code>order</code> in <code>editable</code> (or flip it with its columns, with <code>swap</code>).</li>
+</ol>
+</li>
+<li>
+<p><strong>Custom spans</strong> are what a column divider dragged to a width no preset has stores (with the
+field's Column dividers set to Any column): <code>{&quot;id&quot;: &quot;l5&quot;, &quot;preset&quot;: &quot;custom&quot;, &quot;spans&quot;: [7, 5], &quot;columns&quot;: [[…], […]]}</code>. <code>spans</code> are whole columns of the page grid, one per column, adding up
+to the grid's columns; none may make a column narrower than the grid's <code>minSpan</code> where the
+layout sits, and only a section shell that allows every preset (<code>&quot;presets&quot;: &quot;all&quot;</code>) may hold
+them. They render as <code>&lt;div data-vf-layout=&quot;custom&quot;&gt;</code> with each column's span on it,
+<code>&lt;div style=&quot;--vf-span: 7&quot;&gt;</code>, which Variflow Tokens' layout stylesheet lays out: stacked below
+the grid's <code>md</code> breakpoint, side by side from there, like a preset with no tablet spans.
+Choosing a preset for the layout drops its spans. (<code>custom</code> is Builder's name for this; don't
+name a grid preset <code>custom</code>.)</p>
+</li>
+</ul>
+<h3 id="whats-checked"><a class="anchor" href="#whats-checked" aria-hidden="true">#</a>What's checked</h3>
+<p>Saving checks:</p>
+<ul>
+<li><strong>Nesting:</strong> sections only at the top, layouts with one list per column, components and layouts
+in columns, containers holding the components they accept; layouts no deeper than the field's
+depth.</li>
+<li><strong>Fit:</strong> each nested preset fits the slot it's in (its <code>minSlot</code>), and each component its column
+(its <code>minSpan</code>). Custom spans add up to the grid and keep every column at least <code>minSpan</code> wide.</li>
+<li><strong>Fields:</strong> each value the right type for its field (lengths, select options, min and max), and
+required fields filled in.</li>
+<li><strong>Appearance:</strong> each value one the part offers, and in the site's live token build (through the
+Integration API). A token renamed in Tokens is followed. A motion preset the live build doesn't
+have, or not of that kind, is a content problem (<code>motion_missing</code>): the page renders without
+it.</li>
+<li><strong>Picked entries:</strong> IDs once each; <code>min</code> and <code>max</code>; each picked entry on this site, in the
+field's sections, enabled, and neither scheduled nor expired (content problems, so they follow
+the save setting).</li>
+<li><strong>Query controls:</strong> only the controls the schema gives, <code>limit</code> up to <code>maxLimit</code>, categories that
+exist in the control's group.</li>
+<li><strong>Pattern copies:</strong> a copy of a <code>locked</code> pattern can change only its field values: the same
+parts, layouts and appearance as the pattern. A <code>structured</code> copy can also change the
+appearance options its pattern lists in <code>editable</code>; with <code>swap</code> there, a layout of two or more
+columns may also be the pattern's mirror (its columns in reverse order, each checked against the
+pattern's column it came from; its spans reversed, as the preset with those spans or as custom
+spans; its <code>order</code> flipped). An <code>open</code> copy is the editor's. A copy's <code>lock</code> can't be changed,
+and it can be detached (its <code>pattern</code> replaced by <code>detachedFrom</code>) only when the field allows it
+(&quot;Allow detaching&quot;). A detached copy is open. A copy made from an older version of its pattern
+isn't checked against the new one (the editor marks it &quot;Out of date&quot;). A copy whose pattern has
+been deleted is open too: nothing holds it to a pattern any more.</li>
+<li><strong>Fixed shells:</strong> a section whose shell has <code>&quot;content&quot;: &quot;fixed&quot;</code> keeps the shell's layouts and
+components; editors fill them in and style them.</li>
+</ul>
+<h3 id="versions"><a class="anchor" href="#versions" aria-hidden="true">#</a>Versions</h3>
+<p><code>v</code> is the tree's version. When a later release changes the shape, a stored tree is upgraded as
+it's read, one version at a time; nothing has to be migrated. A tree newer than the installed
+Builder isn't rendered or saved over.</p>
+<h2 id="in-your-templates"><a class="anchor" href="#in-your-templates" aria-hidden="true">#</a>In your templates</h2>
+<p>The field's value renders the page. It's Twig Markup, so it prints as HTML with no <code>|raw</code>:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Twig</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{{ entry.pageBuilder }}</code></td>
+<td>Every section, rendered.</td>
+</tr>
+<tr>
+<td><code>{% for section in entry.pageBuilder.sections %}…{% endfor %}</code></td>
+<td>A loop over the sections that render, for wrapping them yourself (below).</td>
+</tr>
+<tr>
+<td><code>{{ entry.pageBuilder.outline }}</code></td>
+<td>A list of the sections' headings (<code>&lt;ul class=&quot;vfb-outline&quot;&gt;</code>), each linked to its section when the section's outer element has an <code>id</code>. Sections without a heading are left out.</td>
+</tr>
+<tr>
+<td><code>{{ entry.pageBuilder.totalSections }}</code></td>
+<td>How many sections render.</td>
+</tr>
+<tr>
+<td><code>{% if entry.pageBuilder %}</code></td>
+<td>False when nothing renders.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each section in the loop has:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>section.html</code></td>
+<td>The section, rendered, ready to print.</td>
+</tr>
+<tr>
+<td><code>section.id</code></td>
+<td>Its id (<code>s1</code>).</td>
+</tr>
+<tr>
+<td><code>section.type</code></td>
+<td>Its shell's name (<code>hero</code>).</td>
+</tr>
+<tr>
+<td><code>section.look</code></td>
+<td>Its scheme's name (<code>dark</code>), or empty.</td>
+</tr>
+<tr>
+<td><code>section.pattern</code></td>
+<td>The pattern it came from, or empty.</td>
+</tr>
+<tr>
+<td><code>section.heading</code>, <code>section.anchor</code></td>
+<td>Its first heading's text, and its outer element's <code>id</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Twig's <code>loop.index</code> and <code>loop.length</code> give its place and how many there are.</p>
+<pre><code class="language-twig">{% for section in entry.pageBuilder.sections %}
+  &lt;div class=&quot;page-section page-section--{{ section.type }}&quot;&gt;{{ section.html }}&lt;/div&gt;
+{% endfor %}
+</code></pre>
+<p><strong>A hand-built fallback.</strong> <code>totalSections</code> is 0 for a page with no sections, so a template can
+fall back to other markup:</p>
+<pre><code class="language-twig">{% if entry.pageBuilder.totalSections &gt; 0 %}{{ entry.pageBuilder }}{% else %}{{ entry.body }}{% endif %}
+</code></pre>
+<p>The page renders once per request, however many times you output it.</p>
+<h3 id="graphql"><a class="anchor" href="#graphql" aria-hidden="true">#</a>GraphQL</h3>
+<p>A Builder field resolves to a <code>VariflowBuilderPage</code> object, under Craft's own schema permissions:</p>
+<pre><code class="language-graphql">{ entry(slug: &quot;about&quot;) { ... on page_Entry {
+    pageBuilder {
+      html            # the whole page, as {{ entry.pageBuilder }} outputs it
+      totalSections
+      sections { id type look pattern heading anchor html }
+      outline
+      tree            # the stored page as JSON, for front ends that render it themselves
+    }
+} } }
+</code></pre>
+<p>Mutations take the page as a JSON string, the same tree the editor saves, and it's checked as any
+save is. A string that isn't a readable tree is refused, so a broken mutation never replaces a
+page with an empty one.</p>
+<h2 id="partials"><a class="anchor" href="#partials" aria-hidden="true">#</a>Partials</h2>
+<p>Each section and component renders its partial (<code>&lt;name&gt;.section.twig</code>, <code>&lt;name&gt;.component.twig</code>)
+as a Twig template in the site's template mode, with Builder's values in <code>vfb</code>. Your site's own
+globals, functions and filters work in it (<code>{{ url('shop') }}</code>, <code>{{ siteUrl }}</code>).</p>
+<p><strong>Autoescaping is off in partials.</strong> Builder escapes its values before a partial gets them, so
+<code>{{ vfb.field.heading }}</code> prints safely as it is, and values compare as strings
+(<code>{% if vfb.field.spots == 0 %}</code>). Anything else a partial prints (a global, a variable of your
+own) isn't escaped for you: use <code>|e</code>.</p>
+<h3 id="variables"><a class="anchor" href="#variables" aria-hidden="true">#</a>Variables</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Twig</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{{ vfb.attrs }}</code></td>
+<td>The node's token attributes: <code>data-vf-scheme=&quot;dark&quot;</code> for its look, <code>data-vf-variant=&quot;button:outline&quot;</code> for its variant (its schema's defaults when the node has none; a look of <code>inherit</code> adds nothing), and its motion attributes unless the partial places them itself (below). In the editor's canvas, also <code>data-vfb-id</code> (a partial without <code>{{ vfb.attrs }}</code> gets it on its first element). Put it on the element the look and variant style.</td>
+</tr>
+<tr>
+<td><code>{{ vfb.enter }}</code>, <code>{{ vfb.interact }}</code>, <code>{{ vfb.stagger }}</code></td>
+<td><a href="parts.html#motion">Motion</a>: the whole attribute, <code>data-vf-enter=&quot;rise&quot;</code>, <code>data-vf-interact=&quot;lift&quot;</code> or <code>data-vf-stagger</code>, or nothing. Each goes where you put it; one you don't use goes in <code>{{ vfb.attrs }}</code>, or on the partial's first element when there's no <code>{{ vfb.attrs }}</code>. Never an entrance and a hover preset on one element: give one of them its own helper on an inner element.</td>
+</tr>
+<tr>
+<td><code>{{ vfb.appearance.entrance }}</code>, <code>{{ vfb.appearance.interaction }}</code>, <code>{{ vfb.appearance.stagger }}</code></td>
+<td>The preset's name (<code>rise</code>, <code>lift</code>) or nothing; stagger <code>y</code> or nothing.</td>
+</tr>
+<tr>
+<td><code>{{ vfb.content }}</code></td>
+<td>A section's layouts, or a container's children.</td>
+</tr>
+<tr>
+<td><code>{{ vfb.field.&lt;name&gt; }}</code></td>
+<td>A field's value, escaped for HTML (below).</td>
+</tr>
+<tr>
+<td><code>{{ vfb.appearance.&lt;name&gt; }}</code></td>
+<td>A token control's value as CSS: <code>var(--vf-space-xl)</code>, following schemes. Also <code>.var</code> (the <code>var()</code> reference), <code>.value</code> (the build's value, <code>48px</code>), <code>.name</code> (<code>space.xl</code>) and <code>.label</code>.</td>
+</tr>
+<tr>
+<td><code>{{ vfb.appearance.container }}</code>, <code>{{ vfb.container }}</code></td>
+<td>A section's content width: <code>default</code>, <code>wide</code> or <code>full</code>. Put it on your wrapper as <code>data-vf-container=&quot;{{ vfb.container }}&quot;</code>.</td>
+</tr>
+<tr>
+<td><code>{{ vfb.look }}</code>, <code>{{ vfb.variant }}</code></td>
+<td>The scheme's name (<code>dark</code>, or nothing) and the variant (<code>button:outline</code>).</td>
+</tr>
+<tr>
+<td><code>{{ vfb.narrow }}</code></td>
+<td>The component's <code>narrowLayout</code> name when its column is narrower than <code>below</code> grid columns, otherwise nothing. The column's width is in grid columns, from the presets it sits in (the editor works it out the same way for its &quot;Shown as List here&quot;), so it doesn't change with the screen.</td>
+</tr>
+<tr>
+<td><code>{{ vfb.span }}</code></td>
+<td>The width of the column the node sits in, in grid columns (12, 8, 4 …), from the presets it's nested in.</td>
+</tr>
+<tr>
+<td><code>{{ vfb.id }}</code>, <code>{{ vfb.type }}</code>, <code>{{ vfb.pattern }}</code></td>
+<td>The node's id, its part's name, and the pattern it came from.</td>
+</tr>
+<tr>
+<td><code>{{ vfb.preview }}</code></td>
+<td><code>y</code> in the editor's canvas, otherwise nothing.</td>
+</tr>
+<tr>
+<td><code>{% for entry in vfb.entries %}</code>, <code>{{ vfb.count }}</code></td>
+<td>A query component's (or picked) entries, and how many (below).</td>
+</tr>
+</tbody>
+</table></div>
+<p>Write the helpers Builder looks for as they are here: <code>{{ vfb.attrs }}</code>, <code>{{ vfb.content }}</code>,
+<code>{{ vfb.enter }}</code>, <code>{{ vfb.interact }}</code>, <code>{{ vfb.stagger }}</code> (whitespace control, <code>{{-</code>, and
+<code>|raw</code> are fine). That's how verify, and the renderer, know the partial places them.</p>
+<p>Each field, by type:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th><code>{{ vfb.field.&lt;name&gt; }}</code></th>
+<th>Also</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>text, textarea, select, url</td>
+<td>The value, escaped.</td>
+<td>textarea: <code>.br</code> (line breaks as <code>&lt;br&gt;</code>)</td>
+</tr>
+<tr>
+<td>richtext</td>
+<td>The HTML, cleaned by Craft's HTML Purifier (no scripts or event attributes).</td>
+<td></td>
+</tr>
+<tr>
+<td>link</td>
+<td>The URL.</td>
+<td><code>.url</code>, <code>.label</code></td>
+</tr>
+<tr>
+<td>image</td>
+<td>The file's URL.</td>
+<td><code>.url</code>, <code>.alt</code> (the alt text the page gives it, else the asset's alt text, else its title unless that's just its file name), <code>.title</code>, <code>.width</code>, <code>.height</code></td>
+</tr>
+<tr>
+<td>toggle</td>
+<td><code>1</code> when on, nothing when off.</td>
+<td></td>
+</tr>
+<tr>
+<td>number</td>
+<td>The number.</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>A value with children (an image, a link) prints as its own text, and its children are keys:
+<code>{{ vfb.field.image }}</code> is the URL and <code>{{ vfb.field.image.alt }}</code> its alt text. It's false in
+<code>{% if %}</code> when its own text is empty, and a child that isn't set is empty.</p>
+<p>A field that its <code>showWhen</code> hides in the editor (<a href="parts.html#conditional-fields">Parts</a>) still
+has its value, the one it was last set to (or its default): the partial decides what it means.</p>
+<p>Use <code>{% if %}</code> with any of them: <code>{% if vfb.field.eyebrow %}</code>, <code>{% if vfb.narrow == 'list' %}</code>,
+<code>{% if vfb.count &gt; 0 %}</code>.</p>
+<p>Builder takes your <code>data-vfb-field</code> markers (and any other <code>data-vfb-</code> attribute) out of the HTML
+it sends to visitors; they're only for the live canvas.</p>
+<h3 id="layouts"><a class="anchor" href="#layouts" aria-hidden="true">#</a>Layouts</h3>
+<p>A layout renders as the preset's attributes from Variflow Tokens' layout stylesheet, with one
+<code>&lt;div&gt;</code> per column:</p>
+<pre><code class="language-html">&lt;div data-vf-layout=&quot;8/4&quot; data-vf-order=&quot;reverse&quot;&gt;
+  &lt;div&gt;…the first column's items…&lt;/div&gt;
+  &lt;div&gt;…the second column's…&lt;/div&gt;
+&lt;/div&gt;
+</code></pre>
+<p>The layout stylesheet (<code>{{ variflowLayoutCss() }}</code>, or <code>{{ variflowBuilderLayoutCss() }}</code> with or
+without Tokens) sets the columns, the gutter and how they
+stack. Each column's width is worked out from the presets around it (a 6/6 in the 8 of an 8/4
+gives two columns of 4), for <code>vfb.span</code> and <code>vfb.narrow</code>. A layout with an entrance has it on the
+same element: <code>&lt;div data-vf-layout=&quot;8/4&quot; data-vf-enter=&quot;rise&quot;&gt;</code>.</p>
+<h3 id="motion"><a class="anchor" href="#motion" aria-hidden="true">#</a>Motion</h3>
+<p>Builder's motion controls (<a href="parts.html#motion">Parts</a>) output Variflow Tokens' motion attributes;
+Tokens' <code>{{ variflowMotionCss() }}</code> styles and plays them. Output it <strong>once</strong>, in the page's
+<code>&lt;head&gt;</code> (with <code>{{ variflowCss() }}</code> and <code>{{ variflowLayoutCss() }}</code>): a stylesheet and a small
+deferred script. Without Tokens, <code>{{ variflowBuilderCss() }}</code> includes the same for
+<code>design.json</code>'s presets (<code>{{ variflowBuilderMotionCss() }}</code> on its own).</p>
+<ul>
+<li>Entrances play once: those on the first screen as the page loads, the rest as each part scrolls
+into view. Without the script (no JavaScript, a crawler), nothing is ever hidden.</li>
+<li><code>data-vf-stagger</code> on a section, container or listing plays the entrances inside it one after
+another (up to eight steps).</li>
+<li>Hover presets (<code>data-vf-interact</code>) play on hover and keyboard focus.</li>
+<li>Visitors who ask for reduced motion get the token file's reduced motion (<code>soften</code> by default:
+short fades, no movement, no stagger).</li>
+</ul>
+<p>Without it the attributes are harmless, and nothing moves. The editor's <strong>Play</strong> says when the
+page's template doesn't output it (<a href="editing.html#motion">Editing</a>).</p>
+<h3 id="query-components"><a class="anchor" href="#query-components" aria-hidden="true">#</a>Query components</h3>
+<p>A query component runs its query itself, through Craft's entry queries: the schema's sections and
+order, on the current site, live entries only (enabled, posted and not expired), filtered by the
+editor's categories, up to the editor's limit (never more than <code>maxLimit</code>). Each distinct query
+runs once per request, however many times it's on the page.</p>
+<p>In <code>{% for entry in vfb.entries %}…{% endfor %}</code> each <code>entry</code> is a row of Builder's values, not a
+Craft entry element:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>entry.title</code></td>
+<td>Its title.</td>
+</tr>
+<tr>
+<td><code>entry.url</code></td>
+<td>Its URL (empty for an entry without one).</td>
+</tr>
+<tr>
+<td><code>entry.postDate</code></td>
+<td>Its post date, as a timestamp: format it with <code>|date</code> (<code>{{ entry.postDate|date('M j, Y') }}</code>).</td>
+</tr>
+<tr>
+<td><code>entry.id</code>, <code>entry.slug</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>entry.channel</code>, <code>entry.author_id</code></td>
+<td>Its section's handle, and its author's ID.</td>
+</tr>
+<tr>
+<td><code>entry.count</code>, <code>entry.total_results</code></td>
+<td>Its place (from 1), and how many there are.</td>
+</tr>
+<tr>
+<td>the schema's <code>fields</code></td>
+<td>Each custom field the schema maps (<code>&quot;fields&quot;: {&quot;excerpt&quot;: &quot;fh_lede&quot;}</code> gives <code>entry.excerpt</code>): plain text escaped, rich text (CKEditor) as it is, an assets field as its first asset's URL.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The rows also carry Builder for ExpressionEngine's names (<code>entry.entry_id</code>, <code>entry.url_title</code>,
+<code>entry.entry_date</code>, <code>entry.permalink</code>), so a partial ported from EE keeps working. Twig's <code>loop</code>
+works too.</p>
+<p>When nothing matches, <code>vfb.entries</code> is empty and <code>vfb.count</code> is 0. With
+<code>&quot;hideHeadingWhenEmpty&quot;: true</code> the component isn't rendered at all, heading included; without it,
+the partial still renders, so it can say there's nothing yet.</p>
+<h3 id="picked-entries"><a class="anchor" href="#picked-entries" aria-hidden="true">#</a>Picked entries</h3>
+<p>A component with an <code>entries</code> field (<a href="parts.html#picked-entries">Parts</a>) gives its partial the
+same <code>vfb.entries</code> loop and keys as a query component, with the editor's picks in the editor's
+order. They're fetched in <strong>one query</strong> however many are picked: the field's sections, on the
+current site, live entries only.</p>
+<p>A pick that's been deleted, disabled, moved to a section the field doesn't take, scheduled or
+expired since is left out, quietly: no error on the page, and the rest keep their order. The
+editor names a disabled, scheduled or expired pick with a quiet note (&quot;Not shown while it's
+disabled&quot;); it isn't a page problem, and it shows again when the entry is enabled. A deleted pick,
+or one in another section or site, shows as unavailable, saying why, with Remove.
+<code>entry.count</code>, <code>entry.total_results</code> and <code>vfb.count</code> count what's rendered. More picks than <code>max</code>
+(a page saved with that problem) render the first <code>max</code>.</p>
+<p>With nothing to show (nothing picked, or none of them can be shown) and
+<code>&quot;hideHeadingWhenEmpty&quot;: true</code>, the component isn't rendered at all, heading included; without
+it, the partial renders with an empty loop and <code>vfb.count</code> 0.</p>
+<h3 id="when-somethings-wrong"><a class="anchor" href="#when-somethings-wrong" aria-hidden="true">#</a>When something's wrong</h3>
+<p>A node whose part has gone, that no longer validates against the parts or the live build (a token
+removed, a preset renamed: an integrity problem), or whose partial is missing or doesn't parse (a
+Twig syntax error), <strong>renders nothing</strong> on the site, and Builder writes what and why to Craft's
+log, as a warning under <code>variflow-builder</code>. The rest of the page renders. In the editor's canvas
+a notice shows in its place.</p>
+<p>A node with only a <a href="#content-and-integrity-problems">content problem</a> (an empty required field,
+text over its <code>maxLength</code>, a component in too narrow a column) renders what it has, with no
+notice: a page saved with problems shows what's there.</p>
+<p>In the editor's canvas every node's element also carries <code>data-vfb-id</code> (on the element with
+<code>{{ vfb.attrs }}</code>, else on the partial's first element), for selection
+(<a href="parts.html#previewing-in-the-editor">Parts › Previewing in the editor</a>). Visitors' pages, and
+Craft's own Preview, never have <code>data-vfb-*</code> attributes or the canvas's script.</p>
+<h2 id="a-worked-example"><a class="anchor" href="#a-worked-example" aria-hidden="true">#</a>A worked example</h2>
+<p>A component (<code>product_card.component.json</code>) and its partial:</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;product_card&quot;,
+  &quot;label&quot;: &quot;Product card&quot;,
+  &quot;description&quot;: &quot;A product: photo, tag, name and price.&quot;,
+  &quot;version&quot;: 1,
+  &quot;fields&quot;: [
+    { &quot;name&quot;: &quot;image&quot;, &quot;label&quot;: &quot;Photo&quot;, &quot;type&quot;: &quot;image&quot;, &quot;inline&quot;: true },
+    { &quot;name&quot;: &quot;name&quot;, &quot;label&quot;: &quot;Name&quot;, &quot;type&quot;: &quot;text&quot;, &quot;required&quot;: true, &quot;maxLength&quot;: 80, &quot;inline&quot;: true },
+    { &quot;name&quot;: &quot;price&quot;, &quot;label&quot;: &quot;Price&quot;, &quot;type&quot;: &quot;text&quot;, &quot;maxLength&quot;: 20 },
+    { &quot;name&quot;: &quot;tag&quot;, &quot;label&quot;: &quot;Tag&quot;, &quot;type&quot;: &quot;text&quot;, &quot;maxLength&quot;: 24 },
+    { &quot;name&quot;: &quot;url&quot;, &quot;label&quot;: &quot;Product link&quot;, &quot;type&quot;: &quot;url&quot; }
+  ],
+  &quot;appearance&quot;: {
+    &quot;variant&quot;: { &quot;label&quot;: &quot;Card style&quot;, &quot;group&quot;: &quot;card&quot;, &quot;default&quot;: &quot;card:raised&quot; },
+    &quot;tag_colour&quot;: { &quot;label&quot;: &quot;Tag colour&quot;, &quot;group&quot;: &quot;color&quot;, &quot;type&quot;: &quot;color&quot;, &quot;default&quot;: &quot;color.feedback.info&quot; }
+  },
+  &quot;minSpan&quot;: 3
+}
+</code></pre>
+<pre><code class="language-twig">&lt;article class=&quot;card&quot; {{ vfb.attrs }}&gt;{% if vfb.field.image %}
+  &lt;img src=&quot;{{ vfb.field.image }}&quot; alt=&quot;{{ vfb.field.image.alt }}&quot; data-vfb-field=&quot;image&quot;&gt;{% endif %}{% if vfb.field.tag %}
+  &lt;span class=&quot;badge&quot; style=&quot;--tone: {{ vfb.appearance.tag_colour }};&quot;&gt;{{ vfb.field.tag }}&lt;/span&gt;{% endif %}
+  &lt;h3&gt;&lt;a href=&quot;{{ vfb.field.url }}&quot; data-vfb-field=&quot;name&quot;&gt;{{ vfb.field.name }}&lt;/a&gt;&lt;/h3&gt;
+  &lt;p class=&quot;price&quot;&gt;{{ vfb.field.price }}&lt;/p&gt;
+&lt;/article&gt;
+</code></pre>
+<p>A page with a band holding two of them side by side:</p>
+<h4 id="the-tree-1"><a class="anchor" href="#the-tree-1" aria-hidden="true">#</a>The tree</h4>
+<pre><code class="language-json">{&quot;v&quot;: 1, &quot;sections&quot;: [
+  {&quot;section&quot;: &quot;band&quot;, &quot;look&quot;: &quot;scheme:light&quot;, &quot;appearance&quot;: {&quot;space_above&quot;: &quot;space.xl&quot;},
+   &quot;layouts&quot;: [
+     {&quot;preset&quot;: &quot;6/6&quot;, &quot;columns&quot;: [
+       [{&quot;type&quot;: &quot;product_card&quot;, &quot;fields&quot;: {&quot;name&quot;: &quot;Alder 28L Daypack&quot;, &quot;price&quot;: &quot;$148&quot;, &quot;tag&quot;: &quot;Repairable for life&quot;, &quot;url&quot;: &quot;/shop/alder&quot;},
+         &quot;appearance&quot;: {&quot;tag_colour&quot;: &quot;color.feedback.success&quot;}}],
+       [{&quot;type&quot;: &quot;product_card&quot;, &quot;variant&quot;: &quot;card:flat&quot;, &quot;fields&quot;: {&quot;name&quot;: &quot;Cedar Camp Mug&quot;, &quot;price&quot;: &quot;$24&quot;, &quot;url&quot;: &quot;/shop/mug&quot;}}]
+     ]}
+   ]}
+]}
+</code></pre>
+<p>And what <code>{{ entry.pageBuilder }}</code> outputs (the band's partial is <code>&lt;section class=&quot;band&quot; {{ vfb.attrs }} style=&quot;padding-top: {{ vfb.appearance.space_above }};&quot;&gt;&lt;div class=&quot;wrap&quot; data-vf-container=&quot;{{ vfb.container }}&quot;&gt;{{ vfb.content }}&lt;/div&gt;&lt;/section&gt;</code>):</p>
+<pre><code class="language-html">&lt;section class=&quot;band&quot; data-vf-scheme=&quot;light&quot; style=&quot;padding-top: var(--vf-space-xl);&quot;&gt;&lt;div class=&quot;wrap&quot; data-vf-container=&quot;default&quot;&gt;&lt;div data-vf-layout=&quot;6/6&quot;&gt;&lt;div&gt;&lt;article class=&quot;card&quot; data-vf-variant=&quot;card:raised&quot;&gt;
+  &lt;span class=&quot;badge&quot; style=&quot;--tone: var(--vf-color-feedback-success);&quot;&gt;Repairable for life&lt;/span&gt;
+  &lt;h3&gt;&lt;a href=&quot;/shop/alder&quot;&gt;Alder 28L Daypack&lt;/a&gt;&lt;/h3&gt;
+  &lt;p class=&quot;price&quot;&gt;$148&lt;/p&gt;
+&lt;/article&gt;&lt;/div&gt;&lt;div&gt;&lt;article class=&quot;card&quot; data-vf-variant=&quot;card:flat&quot;&gt;
+  &lt;h3&gt;&lt;a href=&quot;/shop/mug&quot;&gt;Cedar Camp Mug&lt;/a&gt;&lt;/h3&gt;
+  &lt;p class=&quot;price&quot;&gt;$24&lt;/p&gt;
+&lt;/article&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/section&gt;
+</code></pre>
+<p>Rename <code>color.feedback.success</code> in Variflow Tokens with <strong>Rewrite references</strong> and this page's tree
+is rewritten with it; <strong>Undo</strong> puts it back. Token usage lists the page, and a token build that
+removes a token this page uses is refused.</p>
+    </article>
+    <nav class="pager" aria-label="Previous and next">
+      <a class="prev" href="parts.html"><span>Previous</span>Parts</a>
+      <a class="next" href="without-tokens.html"><span>Next</span>Without Variflow Tokens</a>
+    </nav>
+    <footer class="foot">Variflow Builder for Craft 1.0.0 · This guide is also in the plugin’s <code>docs/</code> folder as Markdown.</footer>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li class="l2"><a href="#getting-a-page-on-the-site">Getting a page on the site</a></li>
+      <li class="l2"><a href="#the-builder-field">The Builder field</a></li>
+      <li class="l3"><a href="#components-and-layouts-per-field">Components and layouts per field</a></li>
+      <li class="l3"><a href="#limits-per-page">Limits per page</a></li>
+      <li class="l3"><a href="#content-and-integrity-problems">Content and integrity problems</a></li>
+      <li class="l2"><a href="#the-tree">The tree</a></li>
+      <li class="l3"><a href="#whats-checked">What's checked</a></li>
+      <li class="l3"><a href="#versions">Versions</a></li>
+      <li class="l2"><a href="#in-your-templates">In your templates</a></li>
+      <li class="l3"><a href="#graphql">GraphQL</a></li>
+      <li class="l2"><a href="#partials">Partials</a></li>
+      <li class="l3"><a href="#variables">Variables</a></li>
+      <li class="l3"><a href="#layouts">Layouts</a></li>
+      <li class="l3"><a href="#motion">Motion</a></li>
+      <li class="l3"><a href="#query-components">Query components</a></li>
+      <li class="l3"><a href="#picked-entries">Picked entries</a></li>
+      <li class="l3"><a href="#when-somethings-wrong">When something's wrong</a></li>
+      <li class="l2"><a href="#a-worked-example">A worked example</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="assets/search-index.js?v=5752ed74"></script>
+<script src="assets/site.js?v=7e8165d6"></script>
+</body>
+</html>

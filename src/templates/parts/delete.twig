@@ -1,0 +1,20 @@
+{# Builder › Parts › Delete (BC5, EE's views/part_delete.php): where it's used, what it would break, and a confirm. #}
+{% extends '_layouts/cp' %}
+{% block content %}
+    {% if conflict %}<p class="error" role="alert">The files changed on disk since you opened this page. Look again before deleting.</p>{% endif %}
+    {% if refusal %}<p class="warning with-icon">{{ refusal }}</p>{% endif %}
+    {% if usage is not empty %}
+        <p data-vfb-part-used>It can’t be deleted while pages use it: remove it from these first.</p>
+        <ul>{% for u in usage %}<li>{{ u.title }} <span class="light">×{{ u.count }}</span></li>{% endfor %}</ul>
+    {% elseif blocked %}
+        <p data-vfb-part-blocked>Deleting it would break other parts:</p>
+        <ul class="errors">{% for b in blocked %}<li>{{ b }}</li>{% endfor %}</ul>
+    {% elseif not refusal %}
+        <form method="post" accept-charset="UTF-8" data-vfb-part-delete>
+            {{ csrfInput() }}
+            {{ hiddenInput('expected', current.hash()) }}
+            <p>No page uses it. Deleting removes {{ current.jsonFile() }} and {{ current.htmlFile() }}; its last version stays in its revisions, so it can be created again.</p>
+            <div class="buttons"><button type="submit" class="btn submit">Delete {{ current.name }}</button></div>
+        </form>
+    {% endif %}
+{% endblock %}

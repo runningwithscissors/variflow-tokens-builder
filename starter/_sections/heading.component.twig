@@ -1,0 +1,5 @@
+{# Starter Heading: the eyebrow is in the section's accent colour. #}
+<div class="sk-heading" {{ vfb.attrs }}>
+  {% if vfb.field.eyebrow %}<p class="sk-eyebrow" data-vfb-field="eyebrow">{{ vfb.field.eyebrow }}</p>{% endif %}
+  <{{ vfb.field.level }} class="sk-{{ vfb.field.level }}" data-vfb-field="text">{{ vfb.field.text }}</{{ vfb.field.level }}>
+</div>

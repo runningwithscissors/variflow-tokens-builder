@@ -1,0 +1,75 @@
+{
+  "$comment": "Starter: a band that asks for one thing.",
+  "name": "cta",
+  "label": "Call to action",
+  "description": "A band that asks for one thing: a heading, a line of text and a button.",
+  "icon": "bullhorn",
+  "version": 1,
+  "appearance": {
+    "look": {
+      "schemes": [
+        "brand",
+        "dark",
+        "tint"
+      ],
+      "default": "brand"
+    },
+    "space_above": {
+      "label": "Space above",
+      "group": "space",
+      "type": "dimension",
+      "default": "space.xl"
+    },
+    "space_below": {
+      "label": "Space below",
+      "group": "space",
+      "type": "dimension",
+      "default": "space.xl"
+    },
+    "container": {
+      "allowed": [
+        "default",
+        "wide"
+      ],
+      "default": "default"
+    },
+    "entrance": {
+      "allowed": "all",
+      "default": "none"
+    }
+  },
+  "presets": [
+    "full",
+    "8/4"
+  ],
+  "content": "open",
+  "tree": [
+    {
+      "preset": "8/4",
+      "columns": [
+        [
+          {
+            "type": "heading",
+            "fields": {
+              "level": "h2"
+            }
+          },
+          {
+            "type": "text"
+          }
+        ],
+        [
+          {
+            "type": "buttons",
+            "children": [
+              {
+                "type": "button",
+                "variant": "button:secondary"
+              }
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}

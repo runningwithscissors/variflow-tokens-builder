@@ -1,0 +1,27 @@
+{#
+ # Builder › Patterns › Edit tree (BC5): EE's views/pattern_tree.php. The page editor over the
+ # pattern's tree (pattern mode: Plan only, every part open); Save posts the tree here.
+ #}
+{% extends '_layouts/cp' %}
+{% set fullPageForm = true %}
+{% block content %}
+    {{ actionInput('variflow-builder/patterns/tree') }}
+    {{ hiddenInput('id', p.id) }}
+    <p class="light">{{ p.root == 'section' ? 'The pattern’s sections, in the page editor (Plan).' : 'The pattern’s items, in one column of a holder section that saving takes away again.' }}
+        It’s version {{ p.version }}; saving a change makes it version {{ p.version + 1 }}.</p>
+    {% if errors is not empty %}
+        <div class="error" role="alert" data-vfb-pattern-errors>
+            <p><strong>Not saved:</strong></p>
+            <ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        </div>
+    {% endif %}
+    <vfb-field class="vfb-field" data-field-id="0" data-entry-id="0" data-pattern-id="{{ p.id }}" data-site-id="{{ p.siteId }}" data-platform="craft"
+        data-field-name="tree" data-field-label="{{ p.label }}" data-endpoints="{{ endpoints|json_encode }}" data-context="{{ context|json_encode }}">
+        <input type="hidden" name="tree" value="{{ tree }}" data-vfb-tree>
+        <p class="vfb-field__launch">
+            <button type="button" class="btn submit" data-vfb-open disabled>Open the editor</button>
+            <span class="light" data-vfb-summary>{{ p.description }}</span>
+            {% if bundle is null %}<span class="light">The editor’s scripts are missing: run tools/build.php after building the components.</span>{% endif %}
+        </p>
+    </vfb-field>
+{% endblock %}

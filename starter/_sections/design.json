@@ -1,0 +1,212 @@
+{
+  "$comment": "Variflow Builder's starter design file: the schemes, styles and choices editors pick from when Variflow Tokens isn't installed. Change the values to your own; builder-starter.css styles the same names. Motion is what editors pick for Entrance and Hover. The grid is Builder's default (12 columns), so it isn't listed.",
+  "schemes": {
+    "light": {
+      "label": "Light",
+      "description": "White, for most sections.",
+      "preview": {
+        "surface": "#ffffff",
+        "text": "#1d2430",
+        "muted": "#5b6576",
+        "action": "#2f5bd3"
+      }
+    },
+    "tint": {
+      "label": "Tint",
+      "description": "A soft grey, to set a section apart.",
+      "preview": {
+        "surface": "#f2f4f8",
+        "text": "#1d2430",
+        "muted": "#5b6576",
+        "action": "#2f5bd3"
+      }
+    },
+    "dark": {
+      "label": "Dark",
+      "description": "Near black, for heroes and footers.",
+      "preview": {
+        "surface": "#141a24",
+        "text": "#f2f4f8",
+        "muted": "#a6b0c0",
+        "action": "#8fb0ff"
+      }
+    },
+    "brand": {
+      "label": "Brand",
+      "description": "Your brand colour, for calls to action.",
+      "preview": {
+        "surface": "#2f5bd3",
+        "text": "#ffffff",
+        "muted": "#dbe4ff",
+        "action": "#ffffff"
+      }
+    }
+  },
+  "defaultScheme": "light",
+  "variants": {
+    "button": {
+      "label": "Button",
+      "default": "primary",
+      "variants": {
+        "primary": {
+          "label": "Primary",
+          "description": "Filled: the main action."
+        },
+        "secondary": {
+          "label": "Secondary",
+          "description": "Outlined: a second choice."
+        },
+        "ghost": {
+          "label": "Text",
+          "description": "A quiet link with an arrow."
+        }
+      }
+    },
+    "card": {
+      "label": "Card",
+      "default": "raised",
+      "variants": {
+        "raised": {
+          "label": "Raised",
+          "description": "A shadow lifts it off the section."
+        },
+        "outline": {
+          "label": "Outline",
+          "description": "A thin border."
+        },
+        "flat": {
+          "label": "Flat",
+          "description": "A tinted panel, no border."
+        }
+      }
+    }
+  },
+  "tokens": {
+    "space": {
+      "type": "dimension",
+      "label": "Spacing",
+      "values": {
+        "none": {
+          "value": "0",
+          "label": "None"
+        },
+        "xs": {
+          "value": "0.5rem",
+          "label": "XS · 8px"
+        },
+        "s": {
+          "value": "1rem",
+          "label": "S · 16px"
+        },
+        "m": {
+          "value": "1.5rem",
+          "label": "M · 24px"
+        },
+        "l": {
+          "value": "2.5rem",
+          "label": "L · 40px"
+        },
+        "xl": {
+          "value": "4rem",
+          "label": "XL · 64px"
+        },
+        "2xl": {
+          "value": "6rem",
+          "label": "2XL · 96px"
+        }
+      }
+    },
+    "color.accent": {
+      "type": "color",
+      "label": "Accent",
+      "values": {
+        "blue": {
+          "value": "#2f5bd3",
+          "label": "Blue"
+        },
+        "teal": {
+          "value": "#0f8a7e",
+          "label": "Teal"
+        },
+        "amber": {
+          "value": "#c77a0a",
+          "label": "Amber"
+        },
+        "rose": {
+          "value": "#c2365c",
+          "label": "Rose"
+        },
+        "violet": {
+          "value": "#6a4bc4",
+          "label": "Violet"
+        }
+      }
+    },
+    "radius": {
+      "type": "dimension",
+      "label": "Corners",
+      "values": {
+        "none": {
+          "value": "0",
+          "label": "Square"
+        },
+        "s": {
+          "value": "4px",
+          "label": "Small"
+        },
+        "m": {
+          "value": "10px",
+          "label": "Medium"
+        },
+        "l": {
+          "value": "20px",
+          "label": "Large"
+        }
+      }
+    }
+  },
+  "motion": {
+    "entrances": {
+      "rise": {
+        "label": "Rise",
+        "description": "Fades in while moving up a little.",
+        "from": "below",
+        "distance": "24px",
+        "duration": "500ms",
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "fade": true
+      },
+      "fade": {
+        "label": "Fade",
+        "description": "Fades in where it is.",
+        "duration": "400ms",
+        "easing": "ease-out",
+        "fade": true
+      },
+      "pop": {
+        "label": "Pop",
+        "description": "Grows in from slightly smaller.",
+        "scale": 0.94,
+        "duration": "350ms",
+        "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "fade": true
+      }
+    },
+    "interactions": {
+      "lift": {
+        "label": "Lift",
+        "description": "Rises a little with a deeper shadow on hover.",
+        "duration": "200ms",
+        "easing": "ease-out",
+        "hover": {
+          "move": "-3px",
+          "shadow": "0 12px 28px rgb(16 24 40 / 0.16)"
+        },
+        "press": {
+          "scale": 0.98
+        }
+      }
+    },
+    "stagger": "80ms"
+  }
+}

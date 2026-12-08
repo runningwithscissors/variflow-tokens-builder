@@ -1,0 +1,69 @@
+{
+  "name": "image",
+  "label": "Image",
+  "description": "A photo with alt text and an optional caption.",
+  "icon": "image",
+  "version": 1,
+  "fields": [
+    {
+      "name": "image",
+      "label": "Image",
+      "type": "image",
+      "required": true,
+      "inline": true,
+      "directories": "all"
+    },
+    {
+      "name": "alt",
+      "label": "Alt text",
+      "type": "text",
+      "required": true,
+      "maxLength": 200,
+      "instructions": "What the photo shows, for people who can't see it."
+    },
+    {
+      "name": "caption",
+      "label": "Caption",
+      "type": "text",
+      "maxLength": 140,
+      "inline": true
+    },
+    {
+      "name": "shape",
+      "label": "Shape",
+      "type": "select",
+      "default": "original",
+      "options": [
+        {
+          "value": "original",
+          "label": "Original"
+        },
+        {
+          "value": "wide",
+          "label": "Wide (16:9)"
+        },
+        {
+          "value": "standard",
+          "label": "Standard (4:3)"
+        },
+        {
+          "value": "square",
+          "label": "Square (1:1)"
+        }
+      ],
+      "instructions": "Any shape but Original crops the photo to fit."
+    }
+  ],
+  "appearance": {
+    "corners": {
+      "label": "Corners",
+      "group": "radius",
+      "type": "dimension",
+      "default": "radius.m"
+    },
+    "entrance": {
+      "allowed": "all",
+      "default": "none"
+    }
+  }
+}

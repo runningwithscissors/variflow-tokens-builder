@@ -1,0 +1,58 @@
+{#
+ # Builder › Patterns (BC5): the selected site's saved patterns, where they're used, and Edit /
+ # Delete. EE's views/patterns.php; Craft's user permissions take the place of its roles panel.
+ #}
+{% extends '_layouts/cp' %}
+{% set selectableSites = craft.app.sites.getEditableSites() %}
+{% if selectableSites|length > 1 %}
+    {% set crumbs = [{
+        id: 'site-crumb',
+        icon: 'world',
+        label: site.name|t('site'),
+        menu: { items: siteMenuItems(selectableSites, site), label: 'Select site'|t('app') },
+    }] %}
+{% endif %}
+{% set lockLabels = {locked: 'Locked', structured: 'Structured', open: 'Open'} %}
+{% block content %}
+    <p class="light">Patterns saved from the page editor (Save as pattern). File patterns are in <a href="{{ cpUrl('variflow-builder/parts') }}">Builder › Parts</a>. Who may save them: admins, and user groups with “Save patterns” (Users › User groups › Variflow Builder).</p>
+    {% if rows is empty %}
+        <div class="zilch" data-vfb-patterns-none>
+            <p>None yet. In the page editor, open a section’s menu (or select items in a column with Shift) and choose Save as pattern.</p>
+        </div>
+    {% else %}
+        <table class="data fullwidth" data-vfb-patterns aria-label="Saved patterns">
+            <thead><tr><th scope="col">Pattern</th><th scope="col">Kind and lock</th><th scope="col">Used</th><th scope="col">Saved</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+            {% for row in rows %}
+                {% set p = row.p %}
+                {% set u = row.usage %}
+                <tr data-pattern="{{ p.name }}">
+                    <td>
+                        <strong><a href="{{ row.edit }}">{{ p.label }}</a></strong> <code class="light">{{ p.name }}</code>
+                        {% if p.description %}<div class="light">{{ p.description }}</div>{% endif %}
+                        {% if row.shadowed %}<p class="warning with-icon">{{ row.shadowed }} has the same name, and the file wins: this saved pattern isn’t used. Delete it if the file is its export, or rename it.</p>{% endif %}
+                    </td>
+                    <td>
+                        {{ p.root == 'section' ? 'Section' : 'Content' }} · {{ lockLabels[p.lock] ?? p.lock }}{% if p.editable is not empty %} ({{ p.editable|join(', ') }}){% endif %}
+                        <div class="light">Version {{ p.version }}</div>
+                    </td>
+                    <td data-usage="{{ u.pages }}">
+                        {% if u.pages == 0 %}<span class="light">Not used yet</span>{% elseif u.pages == 1 %}Used on 1 page{% else %}Used on {{ u.pages }} pages{% endif %}
+                        {% if u.outdated > 0 %}<div class="light">{{ u.outdated }} out of date</div>{% endif %}
+                    </td>
+                    <td>
+                        {{ row.created }}
+                        {% if row.updated %}<div class="light">Changed by {{ row.updated }}</div>{% endif %}
+                    </td>
+                    <td class="thin nowrap">
+                        <a class="btn small" href="{{ row.edit }}" aria-label="Edit {{ p.label }}">Edit</a>
+                        <a class="btn small" href="{{ row.tree }}" aria-label="Edit the tree of {{ p.label }}">Edit tree</a>
+                        <a class="btn small" href="{{ row.delete }}" aria-label="Delete {{ p.label }}">Delete</a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+    <p class="light" style="margin-top: 16px">To keep a pattern in version control, export it to a file: <code>php craft variflow-builder/export-pattern &lt;name&gt;</code> writes <code>templates/_sections/patterns/&lt;name&gt;.pattern.json</code>.</p>
+{% endblock %}

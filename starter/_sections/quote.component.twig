@@ -1,0 +1,5 @@
+{# Starter Quote: a blockquote with who said it. #}
+<figure class="sk-quote" {{ vfb.attrs }}>
+  <blockquote><p data-vfb-field="quote">{{ vfb.field.quote }}</p></blockquote>
+  {% if vfb.field.person %}<figcaption><strong data-vfb-field="person">{{ vfb.field.person }}</strong>{% if vfb.field.role %} <span data-vfb-field="role">{{ vfb.field.role }}</span>{% endif %}</figcaption>{% endif %}
+</figure>

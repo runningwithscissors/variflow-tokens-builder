@@ -1,0 +1,91 @@
+{#
+ # S3b: Builder › Design (DesignController): templates/_sections/design.json as lists with a
+ # slide-out editor (<vfb-design>, the same component as the ExpressionEngine add-on's), or, with
+ # Variflow Tokens, where design comes from. <vfb-design> draws EE's control-panel markup (panels,
+ # app-notice, dropdown, status-tag, field-instruct, buttons with Font Awesome icons) and reads
+ # EE's CSS variables: the {% css %} below gives that markup Craft's look.
+ #}
+{% extends '_layouts/cp' %}
+
+{% block content %}
+    {% if tokens %}
+        <p class="light" data-vfb-design-page>{{ message }}</p>
+    {% else %}
+        {% if bundle %}{% do view.registerJsFile(bundle, {type: 'module'}) %}{% endif %}
+        {% css %}
+            .vfb-craft-design {
+                --ee-main-bg: var(--white, #fff);
+                --ee-panel-bg: var(--white, #fff);
+                --ee-bg-blank: var(--white, #fff);
+                --ee-bg-0: var(--gray-050, #f3f7fc);
+                --ee-bg-5: var(--gray-100, #e4edf6);
+                --ee-text-normal: var(--text-color, #3f4d5a);
+                --ee-text-tertiary: var(--light-text-color, #596673);
+                --ee-border: var(--hairline-color, rgba(51, 64, 77, 0.1));
+                --ee-border-dark: var(--gray-300, #9aa5b1);
+                --ee-panel-border: var(--hairline-color, rgba(51, 64, 77, 0.1));
+                --ee-table-border: var(--hairline-color, rgba(51, 64, 77, 0.1));
+                --ee-form-section-title-border: var(--hairline-color, rgba(51, 64, 77, 0.1));
+                --ee-input-border: var(--gray-200, #cdd8e4);
+                --ee-button-primary-bg: var(--link-color, #0b69a3);
+                --ee-success-dark: #1f7a46;
+                --ee-error-dark: var(--error-color, #cf1124);
+                --ee-error: var(--error-color, #cf1124);
+            }
+            {# Craft draws the page's title in its header. #}
+            .vfb-craft-design vfb-design .vfd-bar h1 { display: none; }
+            .vfb-craft-design vfb-design .vfd-bar { top: 0; padding-top: 0; }
+
+            {# Buttons (EE's button, --default, --primary, --danger, --small) as Craft's .btn. #}
+            .vfb-craft-design .button { display: inline-flex; gap: 6px; align-items: center; justify-content: center; min-height: 34px; padding: 6px 14px; border: 0; border-radius: var(--medium-border-radius, 5px); background: var(--gray-200, #cdd8e4); background: hsl(212, 25%, 90%); color: var(--text-color, #3f4d5a); font: inherit; font-size: 14px; line-height: 20px; text-decoration: none; cursor: pointer; white-space: nowrap; box-sizing: border-box; }
+            .vfb-craft-design .button:hover { background: hsl(212, 25%, 85%); }
+            .vfb-craft-design .button:focus-visible { outline: 2px solid var(--link-color, #0b69a3); outline-offset: 1px; }
+            .vfb-craft-design .button[disabled] { opacity: 0.5; cursor: default; }
+            .vfb-craft-design .button--primary { background: var(--primary-color, #e5422b); color: #fff; }
+            .vfb-craft-design .button--primary:hover { background: var(--primary-color, #e5422b); filter: brightness(0.92); }
+            .vfb-craft-design .button--danger { background: transparent; color: var(--error-color, #cf1124); box-shadow: inset 0 0 0 1px currentColor; }
+            .vfb-craft-design .button--danger:hover { background: rgba(207, 17, 36, 0.06); }
+            .vfb-craft-design .button--small { min-height: 28px; padding: 3px 10px; font-size: 12px; }
+            .vfb-craft-design .has-sub::after { content: ''; width: 6px; height: 6px; margin: -3px 0 0 4px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
+
+            {# EE's Font Awesome icons, drawn as masks. #}
+            .vfb-craft-design .fal { display: inline-block; width: 13px; height: 13px; flex: none; background: currentColor; -webkit-mask: var(--vfb-i) center / contain no-repeat; mask: var(--vfb-i) center / contain no-repeat; }
+            .vfb-craft-design .fa-times { --vfb-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3l10 10M13 3L3 13' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+            .vfb-craft-design .fa-play { --vfb-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 2.5v11l9-5.5z' fill='none' stroke='%23000' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+            .vfb-craft-design .fa-trash-alt { --vfb-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.5 6.5v5M9.5 6.5v5' fill='none' stroke='%23000' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+
+            {# Panels. #}
+            .vfb-craft-design .panel { border: 1px solid var(--hairline-color, rgba(51, 64, 77, 0.1)); border-radius: var(--large-border-radius, 6px); background: var(--white, #fff); }
+            .vfb-craft-design .panel-heading { padding: 12px 20px; border-bottom: 1px solid var(--hairline-color, rgba(51, 64, 77, 0.1)); }
+            .vfb-craft-design .title-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+            .vfb-craft-design .title-bar__title { margin: 0; font-size: 16px; font-weight: 600; flex: 1; }
+            .vfb-craft-design .panel-body { padding: 20px 25px; }
+
+            {# Notices, tags and the More menu. #}
+            .vfb-craft-design .app-notice { padding: 10px 14px; border-radius: var(--large-border-radius, 6px); border: 1px solid var(--hairline-color, rgba(51, 64, 77, 0.1)); border-left-width: 4px; background: var(--gray-050, #f3f7fc); }
+            .vfb-craft-design .app-notice---important { border-left-color: #f2a20d; background: #fff8e6; }
+            .vfb-craft-design .app-notice---error, .vfb-craft-design .app-notice--error { border-left-color: var(--error-color, #cf1124); background: #fdf0f1; }
+            .vfb-craft-design .app-notice---success, .vfb-craft-design .app-notice--success { border-left-color: #1f7a46; background: #eef8f2; }
+            .vfb-craft-design .status-tag { display: inline-block; padding: 1px 8px; border: 1px solid var(--hairline-color, rgba(51, 64, 77, 0.15)); border-radius: 99px; background: var(--gray-050, #f3f7fc); font-size: 11px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
+            .vfb-craft-design .dropdown { z-index: 10; padding: 6px 0; border-radius: var(--large-border-radius, 6px); background: var(--white, #fff); box-shadow: 0 0 0 1px rgba(31, 41, 51, 0.1), 0 5px 20px rgba(31, 41, 51, 0.25); }
+            .vfb-craft-design .dropdown__link { display: block; padding: 8px 14px; color: var(--text-color, #3f4d5a); }
+            .vfb-craft-design .dropdown__link:hover, .vfb-craft-design .dropdown__link:focus-within { background: var(--gray-050, #f3f7fc); }
+
+            {# Fields in the slide-out, as Craft lays them out. #}
+            .vfb-craft-design fieldset.vfd-fs { padding: 0; border: 0; }
+            .vfb-craft-design .field-instruct label { display: block; font-weight: 600; }
+            .vfb-craft-design .field-instruct em { display: block; margin-top: 2px; font-style: normal; font-size: 13px; color: var(--light-text-color, #596673); }
+            .vfb-craft-design .field-control { margin-top: 6px; }
+            .vfb-craft-design vfb-design input[type="text"], .vfb-craft-design vfb-design input[type="number"], .vfb-craft-design vfb-design select, .vfb-craft-design vfb-design textarea { width: 100%; min-height: 34px; padding: 6px 9px; border: 1px solid var(--ee-input-border); border-radius: var(--medium-border-radius, 5px); background: var(--white, #fff); color: var(--text-color, #3f4d5a); font: inherit; font-size: 14px; box-sizing: border-box; }
+            .vfb-craft-design vfb-design select.vfd-rev { width: auto; }
+            .vfb-craft-design vfb-design input:focus-visible, .vfb-craft-design vfb-design select:focus-visible, .vfb-craft-design vfb-design textarea:focus-visible { outline: 2px solid var(--link-color, #0b69a3); outline-offset: -1px; }
+            .vfb-craft-design .checkbox-label { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+            .vfb-craft-design .vfd-colour input[type="text"] { flex: 1; }
+        {% endcss %}
+        <div class="vfb-craft-design" data-vfb-design-page>
+            <vfb-design data-config="{{ config|json_encode }}">
+                <p class="light">{{ loading }}</p>
+            </vfb-design>
+        </div>
+    {% endif %}
+{% endblock %}

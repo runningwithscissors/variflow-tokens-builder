@@ -1,0 +1,5 @@
+{# Starter Image: fills its column; Shape crops it, Corners rounds it. #}
+<figure class="sk-image sk-image--{{ vfb.field.shape }}" {{ vfb.attrs }} style="--sk-radius: {{ vfb.appearance.corners }};">
+  <img src="{{ vfb.field.image }}" alt="{{ vfb.field.alt }}" data-vfb-field="image">
+  {% if vfb.field.caption %}<figcaption data-vfb-field="caption">{{ vfb.field.caption }}</figcaption>{% endif %}
+</figure>

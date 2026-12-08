@@ -1,0 +1,84 @@
+{#
+ # Builder › Parts (BC1): every section, component and pattern in templates/_sections, with its
+ # issues, for the selected site. Read-only; Verify re-reads the files.
+ #}
+{% extends '_layouts/cp' %}
+{% set selectableSites = craft.app.sites.getEditableSites() %}
+{% if selectableSites|length > 1 %}
+    {% set crumbs = [{
+        id: 'site-crumb',
+        icon: 'world',
+        label: site.name|t('site'),
+        menu: { items: siteMenuItems(selectableSites, site), label: 'Select site'|t('app') },
+    }] %}
+{% endif %}
+{% block actionButton %}
+    <div class="flex">
+        {% if canCreate %}<a class="btn" href="{{ cpUrl('variflow-builder/parts/new', {site: site.handle}) }}" data-vfb-new-part>New part</a>{% endif %}
+        <a class="btn submit" href="{{ cpUrl('variflow-builder/parts', {site: site.handle, verify: 1}) }}">Verify</a>
+    </div>
+    {% if deleted is not empty %}
+        <h2>Deleted parts</h2>
+        <p class="light">Their last versions are kept: open one to create it again.</p>
+        <ul>
+            {% for r in deleted %}<li><a href="{{ cpUrl('variflow-builder/parts/' ~ r.kind ~ '/' ~ r.name, {site: site.handle}) }}">{{ r.name }}</a> <span class="light">({{ r.kind }})</span></li>{% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
+{% set kinds = {section: 'Sections', component: 'Components', pattern: 'Patterns'} %}
+{% block content %}
+    <p class="light">Parts are read from <code>{{ result.folder ?? 'templates/_sections' }}</code>: a JSON schema and a Twig partial for each section and component, and patterns as JSON.</p>
+    {% if design and not design.exists %}
+        <p class="warning with-icon" data-vfb-design-source>There's no <code>{{ design.path }}</code> yet, so pages use Builder's default grid (12 columns) and have no schemes, styles or token choices. Create it in <a href="{{ cpUrl('variflow-builder/design') }}">Builder › Design</a>, or run <code>php craft variflow-builder/starter</code> for the starter kit's.</p>
+    {% endif %}
+    <div class="readable" style="margin: 16px 0">
+        <p><strong>{{ headline }}</strong></p>
+        {% if not result.cantRun %}
+            <p class="light">{{ result.summary.sections }} sections · {{ result.summary.components }} components · {{ result.summary.patterns }} patterns · {{ result.summary.errors }} errors · {{ result.summary.warnings }} warnings</p>
+        {% endif %}
+        {% for note in result.notes %}<p class="light">{{ note }}</p>{% endfor %}
+    </div>
+    {% if editingOff %}
+        <p class="light">Editing parts here is off on this site (Craft’s allowAdminChanges is off, or config/variflow-builder.php sets <code>cpEditing</code> to false): each part opens read-only.</p>
+    {% endif %}
+    {% for kind, heading in kinds %}
+        {% set parts = result.parts|filter(p => p.kind == kind) %}
+        {% if parts is not empty %}
+            <h2>{{ heading }}</h2>
+            <table class="data fullwidth" style="margin-bottom: 24px">
+                <thead><tr><th>Part</th><th>Files</th><th>Issues</th></tr></thead>
+                <tbody>
+                {% for p in parts %}
+                    {% set issues = (issuesByFile[p.file] ?? [])|merge(p.partial ? (issuesByFile[p.partial] ?? []) : []) %}
+                    <tr>
+                        <td><strong>{% if kind != 'pattern' %}<a href="{{ cpUrl('variflow-builder/parts/' ~ kind ~ '/' ~ p.name, {site: site.handle}) }}" data-vfb-edit-part="{{ p.name }}">{{ p.label }}</a>{% else %}{{ p.label }}{% endif %}</strong> <code class="light">{{ p.name }}</code><div class="light">{{ p.description }}</div></td>
+                        <td><code>{{ p.file }}</code>{% if p.partial %}<br><code>{{ p.partial }}</code>{% endif %}</td>
+                        <td>
+                            {% for i in issues %}
+                                <div style="border-left: 3px solid {{ i.severity == 'error' ? 'var(--error-color, #cf1124)' : 'var(--warning-color, #e5a43b)' }}; padding-left: 8px; margin-bottom: 4px">{{ i.message }}{% if i.line %} <span class="light">({{ i.file }}:{{ i.line }})</span>{% endif %}</div>
+                            {% else %}
+                                <span class="light">None</span>
+                            {% endfor %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    {% endfor %}
+    {% set partFiles = result.parts|map(p => p.file)|merge(result.parts|map(p => p.partial)) %}
+    {% set other = result.issues|filter(i => i.file not in partFiles) %}
+    {% if other is not empty %}
+        <h2>Other issues</h2>
+        {% for i in other %}
+            <div style="border-left: 3px solid {{ i.severity == 'error' ? 'var(--error-color, #cf1124)' : 'var(--warning-color, #e5a43b)' }}; padding-left: 8px; margin-bottom: 4px">{{ i.message }} <span class="light">({{ i.file }}{% if i.line %}:{{ i.line }}{% endif %})</span></div>
+        {% endfor %}
+    {% endif %}
+    {% if deleted is not empty %}
+        <h2>Deleted parts</h2>
+        <p class="light">Their last versions are kept: open one to create it again.</p>
+        <ul>
+            {% for r in deleted %}<li><a href="{{ cpUrl('variflow-builder/parts/' ~ r.kind ~ '/' ~ r.name, {site: site.handle}) }}">{{ r.name }}</a> <span class="light">({{ r.kind }})</span></li>{% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
