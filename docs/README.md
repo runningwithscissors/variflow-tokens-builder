@@ -76,7 +76,7 @@ parts' JSON schemas and `design.json` are the same files in both editions.
    the control panel), or with Composer:
 
    ```sh
-   composer require bison-digital/craft-variflow-builder
+   composer require variflow/craft-builder
    php craft plugin/install variflow-builder
    ```
 

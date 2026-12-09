@@ -1,6 +1,6 @@
 # Variflow Builder for Craft CMS
 
-`bison-digital/craft-variflow-builder`, handle `variflow-builder`, namespace
+`variflow/craft-builder`, handle `variflow-builder`, namespace
 `BisonDigital\VariflowBuilder\Craft\`.
 
 A page builder whose sections, layouts and components ("parts") you write as Twig partials with
@@ -19,7 +19,7 @@ installed, else a plain text area with the same allowed tags.
 ## Install
 
 ```sh
-composer require bison-digital/craft-variflow-builder
+composer require variflow/craft-builder
 php craft plugin/install variflow-builder
 php craft variflow-builder/verify
 ```

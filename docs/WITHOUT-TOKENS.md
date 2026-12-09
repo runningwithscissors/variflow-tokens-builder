@@ -234,7 +234,7 @@ Installing Tokens doesn't switch Builder over by itself. While `templates/_secti
 is there, Builder keeps using it, so live pages and parts carry on as they are; the Parts page
 says so. You switch when the token build is ready:
 
-1. Install Variflow Tokens for Craft (`composer require bison-digital/craft-variflow`, then
+1. Install Variflow Tokens for Craft (`composer require variflow/craft-tokens`, then
    `php craft plugin/install variflow`), write a token file with the same schemes, component
    variants, token groups and motion presets (Tokens' guide: Token files), and build it.
 2. Run `php craft variflow-builder/use-tokens`. It checks the parts and the saved pages against
