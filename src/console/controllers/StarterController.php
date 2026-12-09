@@ -69,7 +69,9 @@ class StarterController extends Controller
         $this->stdout('  <link rel="stylesheet" href="/css/' . basename($css) . "\">\n");
         $this->stdout("  {{ variflowBuilderCss() }}\n");
         $this->stdout("Change the schemes, styles, values and motion in Variflow Builder › Design.\n");
-        if (Gate::mode() === Gate::MODE_TOKENS) {
+        if (Gate::waiting()) {
+            $this->stdout("\nNote: Variflow Tokens is installed, but Builder keeps using design.json until you run php craft variflow-builder/use-tokens, which checks the parts against the token build before switching.\n");
+        } elseif (Gate::mode() === Gate::MODE_TOKENS) {
             $this->stdout("\nNote: Variflow Tokens is installed, so Builder uses your token build, not design.json. The starter parts need its schemes (light, tint, dark, brand), button and card variants, the groups space, color.accent and radius, and the motion presets rise, fade, pop and lift; run php craft variflow-builder/verify to see what's missing. Use {{ variflowCss() }} and {{ variflowMotionCss() }} for the token CSS and motion.\n");
         }
         $this->stdout("Then run php craft variflow-builder/verify to check the parts.\n");

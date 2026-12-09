@@ -1,0 +1,33 @@
+{
+  "$comment": "Starter: a hero to start a page from. Open: editors change anything in it.",
+  "name": "starter_hero",
+  "label": "Hero",
+  "description": "A big heading, a line of text and two buttons. The top of a page.",
+  "icon": "image",
+  "version": 1,
+  "lock": "open",
+  "root": "section",
+  "tree": [
+    {
+      "section": "hero",
+      "layouts": [
+        {
+          "preset": "full",
+          "columns": [
+            [
+              { "type": "heading", "fields": { "text": "Your page heading", "level": "h1" } },
+              { "type": "text", "fields": { "body": "<p>A sentence or two that says what this page is for.</p>" } },
+              {
+                "type": "buttons",
+                "children": [
+                  { "type": "button", "variant": "button:primary", "fields": { "link": { "url": "/", "label": "Main action" } } },
+                  { "type": "button", "variant": "button:secondary", "fields": { "link": { "url": "/", "label": "Second choice" } } }
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

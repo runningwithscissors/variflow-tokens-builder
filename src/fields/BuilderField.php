@@ -247,7 +247,10 @@ class BuilderField extends Field
         if ($issues === []) {
             return;
         }
-        $live = ! ElementHelper::isDraftOrRevision($element) && $element->enabled && $element->getEnabledForSite();
+        // Live: a saved entry that's enabled, or a draft being applied (a new entry's first save is
+        // its fresh draft applied). Craft validates those in the live scenario; autosaved drafts aren't.
+        $enabled = $element->enabled && $element->getEnabledForSite();
+        $live = $enabled && (! ElementHelper::isDraftOrRevision($element) || $element->getScenario() === \craft\base\Element::SCENARIO_LIVE);
         $decision = SavePolicy::decide($issues, SavePolicy::mode($this->fieldSettings(), Craft::$app->getConfig()->getConfigFromFile('variflow-builder')['saveWithProblems'] ?? null), $live ? 'open' : 'closed');
         foreach (array_slice($decision['refuse'], 0, 20) as $issue) {
             $element->addError("field:{$this->handle}", $issue->message);

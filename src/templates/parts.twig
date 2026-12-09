@@ -31,6 +31,9 @@
     {% if design and not design.exists %}
         <p class="warning with-icon" data-vfb-design-source>There's no <code>{{ design.path }}</code> yet, so pages use Builder's default grid (12 columns) and have no schemes, styles or token choices. Create it in <a href="{{ cpUrl('variflow-builder/design') }}">Builder › Design</a>, or run <code>php craft variflow-builder/starter</code> for the starter kit's.</p>
     {% endif %}
+    {% if waiting ?? false %}
+        <p class="notice with-icon" data-vfb-design-waiting>Variflow Tokens is installed, but Builder still uses <code>{{ design.path ?? 'templates/_sections/design.json' }}</code>, so pages and parts keep working as they are. When the token build has what the parts use, run <code>php craft variflow-builder/use-tokens</code>: it checks the parts and pages against the build first and only switches when nothing would break.</p>
+    {% endif %}
     <div class="readable" style="margin: 16px 0">
         <p><strong>{{ headline }}</strong></p>
         {% if not result.cantRun %}

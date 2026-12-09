@@ -307,7 +307,7 @@ $lang = [
     'variflow_builder_ed_start_intro'     => 'Pick a first section. You can add more, move them and change them afterwards.',
     'variflow_builder_ed_start_patterns'  => 'Most used section patterns',
     'variflow_builder_ed_start_blank'     => 'Or start blank',
-    'variflow_builder_ed_start_none'      => 'This field allows no section patterns and no blank sections. Check the field\'s settings.',
+    'variflow_builder_ed_start_none'      => 'This field allows no section patterns and no blank sections, so there\'s nothing to add. In the field\'s settings, turn on Open sections or allow a section pattern. The starter kit includes three open patterns to begin with.',
     'variflow_builder_ed_plan_help'       => 'The page\'s plan on a %s. Select anything to edit it in the inspector.',
     'variflow_builder_ed_look_inherit'    => 'Inherits its look',
     'variflow_builder_ed_from_pattern'    => 'from %s',
@@ -594,7 +594,7 @@ $lang = [
     // B4.6: the UI round: icon buttons' tooltips, the Library's tabs and density, Plan, the grid overlay.
     'variflow_builder_ed_tip_with_key'    => '%s (%s)',
     'variflow_builder_ed_device_tip'      => '%s (%s)',
-    'variflow_builder_ed_device_full'     => 'full width',
+    'variflow_builder_ed_device_full'     => 'at least %s px, scaled to fit',
     'variflow_builder_ed_lib_tabs'        => 'Library',
     'variflow_builder_ed_lib_tab_components' => 'Components',
     'variflow_builder_ed_lib_tab_patterns' => 'Patterns',

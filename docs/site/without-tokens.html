@@ -241,19 +241,28 @@ or with a <code>preview</code> is drawn as a swatch; one that's a variable shows
 <p>Tokens is the upgrade: a managed design system with real pickers, contrast checks, schemes that
 work at any depth, motion, a build guard and usage across the site. The references Builder stores
 are the same either way (<code>scheme:dark</code>, <code>button:secondary</code>, <code>space.xl</code>), so pages keep working:</p>
+<p>Installing Tokens doesn't switch Builder over by itself. While <code>templates/_sections/design.json</code>
+is there, Builder keeps using it, so live pages and parts carry on as they are; the Parts page
+says so. You switch when the token build is ready:</p>
 <ol>
 <li>Install Variflow Tokens for Craft (<code>composer require bison-digital/craft-variflow</code>, then
 <code>php craft plugin/install variflow</code>), write a token file with the same schemes, component
-variants and token groups (Tokens' guide: Token files), and build it.</li>
-<li>Run <code>php craft variflow-builder/verify</code>: anything your parts use that the token file doesn't
-have is listed, with its file and line.</li>
+variants, token groups and motion presets (Tokens' guide: Token files), and build it.</li>
+<li>Run <code>php craft variflow-builder/use-tokens</code>. It checks the parts and the saved pages against
+the token build of every site and lists anything missing, with its file and line. It switches
+only when nothing would break; otherwise nothing changes. Add what's missing, build, and run it
+again. (<code>--force</code> switches anyway: pages that name something the build lacks won't save until
+they're fixed.)</li>
 <li>Add <code>{{ variflowCss() }}</code> and <code>{{ variflowMotionCss() }}</code> to your templates' <code>&lt;head&gt;</code> (keep
 <code>{{ variflowBuilderCss() }}</code>, which then outputs the layouts). Keep your stylesheet for your
 parts, and move colours and sizes to the tokens' variables as you go
 (<a href="byo-css.html">Bring your own CSS</a>).</li>
 </ol>
-<p><code>design.json</code> can stay where it is: with Tokens installed, Builder doesn't read it, and
-Variflow Builder › Design leaves the menu.</p>
+<p>The switch is stored in project config (<code>variflowBuilder.source</code>), so it deploys like any other
+setting. <code>php craft variflow-builder/use-tokens/design</code> switches back while <code>design.json</code> is still
+there. Once switched, Builder doesn't read <code>design.json</code>, and Variflow Builder › Design leaves the
+menu. A site with no <code>design.json</code> (one that started with Tokens) uses Tokens as soon as it's
+installed.</p>
     </article>
     <nav class="pager" aria-label="Previous and next">
       <a class="prev" href="pages.html"><span>Previous</span>Pages</a>
@@ -276,7 +285,7 @@ Variflow Builder › Design leaves the menu.</p>
     </ul>
   </aside>
 </div>
-<script src="assets/search-index.js?v=76b83de5"></script>
+<script src="assets/search-index.js?v=ebd56dd6"></script>
 <script src="assets/site.js?v=7e8165d6"></script>
 </body>
 </html>

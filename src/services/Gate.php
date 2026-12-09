@@ -18,12 +18,19 @@ use Craft;
  * installed, a site's design values come from the design file (templates/_sections/design.json,
  * DesignTokens). When it is, Tokens is the source, and a Tokens that's disabled, too old or not
  * ready is still a problem: no silent fallback.
+ *
+ * A site that started without Tokens (it has a design file) keeps the design file when Tokens is
+ * installed later, until `php craft variflow-builder/use-tokens` checks the parts against the token
+ * build and switches it (project config variflowBuilder.source = "tokens"). Installing Tokens
+ * alone never changes what live pages use.
  */
 final class Gate
 {
     public const TOKENS = 'variflow';
     public const MODE_TOKENS = 'tokens';
     public const MODE_DESIGN = 'design';
+    /** Project config: "tokens" once use-tokens has switched a site that has a design file. */
+    public const SOURCE_KEY = 'variflowBuilder.source';
 
     /** @var array<int, DesignTokens> per request */
     private static array $designs = [];
@@ -37,7 +44,28 @@ final class Gate
     /** Where a site's design values come from: Variflow Tokens, or the design file. */
     public static function mode(int $siteId = 0): string
     {
-        return self::installed() ? self::MODE_TOKENS : self::MODE_DESIGN;
+        return self::usesTokens($siteId) ? self::MODE_TOKENS : self::MODE_DESIGN;
+    }
+
+    /**
+     * Does Builder use Variflow Tokens? Only when it's installed, and either there's no design file
+     * (the site started with Tokens) or use-tokens has switched it.
+     */
+    public static function usesTokens(int $siteId = 0): bool
+    {
+        return self::installed() && (self::switched() || ! is_file(self::designPath($siteId)));
+    }
+
+    /** Has use-tokens switched this install from its design file to Tokens? */
+    public static function switched(): bool
+    {
+        return Craft::$app->getProjectConfig()->get(self::SOURCE_KEY) === self::MODE_TOKENS;
+    }
+
+    /** Tokens installed, but Builder still on the design file (until use-tokens). */
+    public static function waiting(int $siteId = 0): bool
+    {
+        return self::installed() && ! self::usesTokens($siteId);
     }
 
     /** Tokens' Integration service, or null when Tokens isn't installed and enabled. */
@@ -79,7 +107,7 @@ final class Gate
     /** Why Builder can't use its design source for this site, or null. Without Tokens: never. */
     public static function problem(int $siteId): ?string
     {
-        if (! self::installed()) {
+        if (! self::usesTokens($siteId)) {
             return null;
         }
         $api = self::service();
@@ -102,10 +130,35 @@ final class Gate
     /** A site's design values: the live build, or the design file without Tokens; null when problem() isn't null. */
     public static function tokens(int $siteId): ?TokenSource
     {
-        if (! self::installed()) {
+        if (! self::usesTokens($siteId)) {
             return self::design($siteId);
         }
 
         return self::problem($siteId) === null ? new IntegrationTokens(self::service(), $siteId) : null;
+    }
+
+    /** The token build as Builder's source, whatever mode() says (use-tokens checks it first); null with the reason in $why. */
+    public static function tokenBuild(int $siteId, ?string &$why = null): ?TokenSource
+    {
+        $why = null;
+        $api = self::service();
+        if ($api === null) {
+            $why = self::installed() ? 'Variflow Tokens is installed but disabled.' : 'Variflow Tokens isn\'t installed.';
+
+            return null;
+        }
+        $version = IntegrationTokens::apiVersion($api);
+        if ($version < Version::MIN_TOKENS_API) {
+            $why = sprintf('Variflow Builder needs Variflow Tokens\' Integration API %d or later; this site has %d.', Version::MIN_TOKENS_API, $version);
+
+            return null;
+        }
+        try {
+            $why = $api->reason($siteId);
+        } catch (\Throwable $e) {
+            $why = 'Variflow Tokens couldn\'t answer (' . $e->getMessage() . ').';
+        }
+
+        return $why === null ? new IntegrationTokens($api, $siteId) : null;
     }
 }

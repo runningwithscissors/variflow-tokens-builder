@@ -10,16 +10,21 @@ and preview. It works with Variflow Tokens 1.0.0 or without it.
 - Builder installs and works without Variflow Tokens. The schemes, component styles, groups of
   values, grid and motion that parts offer then come from `templates/_sections/design.json`, a
   small file of your own, checked by verify and drawn by the editor's pickers. With no file,
-  pages get a 12-column grid and its default layouts. With Tokens, nothing changes, and
-  `design.json` is ignored.
+  pages get a 12-column grid and its default layouts. A site that starts with Tokens uses it,
+  and `design.json` is ignored.
+- **Adding Tokens later:** a site with `design.json` keeps using it after Tokens is installed, so
+  live pages don't change. `php craft variflow-builder/use-tokens` checks the parts and saved pages
+  against the token build of every site and switches only when nothing would break (`--force`
+  switches anyway; `use-tokens/design` switches back).
 - `{{ variflowBuilderCss() }}` outputs the design file's values and schemes as CSS variables,
   the layout classes and the motion presets (also separately: `variflowBuilderDesignCss()`,
   `variflowBuilderLayoutCss()`, `variflowBuilderMotionCss()`; with Tokens,
   `variflowBuilderCss()` is the layout only). The same four are `craft.variflowBuilder.css()`
   and so on.
 - **The starter kit:** `php craft variflow-builder/starter` copies ten parts (Section, Hero, Call
-  to action, Heading, Text, Image, Button, Buttons, Card and Quote) with Twig partials, a
-  `design.json` and a plain stylesheet into the site. It never overwrites a file that differs
+  to action, Heading, Text, Image, Button, Buttons, Card and Quote) with Twig partials, three open
+  section patterns (Hero, Text section and Call to action, so a new field has something to add),
+  a `design.json` and a plain stylesheet into the site. It never overwrites a file that differs
   unless you add `--force`.
 - **Builder › Design** (only without Tokens): `design.json` as lists you read at a glance
   (schemes, component styles, groups of values, the grid, motion) with a slide-out editor,

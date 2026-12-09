@@ -230,15 +230,25 @@ Tokens is the upgrade: a managed design system with real pickers, contrast check
 work at any depth, motion, a build guard and usage across the site. The references Builder stores
 are the same either way (`scheme:dark`, `button:secondary`, `space.xl`), so pages keep working:
 
+Installing Tokens doesn't switch Builder over by itself. While `templates/_sections/design.json`
+is there, Builder keeps using it, so live pages and parts carry on as they are; the Parts page
+says so. You switch when the token build is ready:
+
 1. Install Variflow Tokens for Craft (`composer require bison-digital/craft-variflow`, then
    `php craft plugin/install variflow`), write a token file with the same schemes, component
-   variants and token groups (Tokens' guide: Token files), and build it.
-2. Run `php craft variflow-builder/verify`: anything your parts use that the token file doesn't
-   have is listed, with its file and line.
+   variants, token groups and motion presets (Tokens' guide: Token files), and build it.
+2. Run `php craft variflow-builder/use-tokens`. It checks the parts and the saved pages against
+   the token build of every site and lists anything missing, with its file and line. It switches
+   only when nothing would break; otherwise nothing changes. Add what's missing, build, and run it
+   again. (`--force` switches anyway: pages that name something the build lacks won't save until
+   they're fixed.)
 3. Add `{{ variflowCss() }}` and `{{ variflowMotionCss() }}` to your templates' `<head>` (keep
    `{{ variflowBuilderCss() }}`, which then outputs the layouts). Keep your stylesheet for your
    parts, and move colours and sizes to the tokens' variables as you go
    ([Bring your own CSS](BRING-YOUR-OWN-CSS.md)).
 
-`design.json` can stay where it is: with Tokens installed, Builder doesn't read it, and
-Variflow Builder › Design leaves the menu.
+The switch is stored in project config (`variflowBuilder.source`), so it deploys like any other
+setting. `php craft variflow-builder/use-tokens/design` switches back while `design.json` is still
+there. Once switched, Builder doesn't read `design.json`, and Variflow Builder › Design leaves the
+menu. A site with no `design.json` (one that started with Tokens) uses Tokens as soon as it's
+installed.

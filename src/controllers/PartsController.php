@@ -77,6 +77,8 @@ class PartsController extends Controller
             'editingOff' => ! PartEditor::enabled(),
             // S3: without Tokens, where the design file is and whether it exists.
             'design' => Gate::mode((int) $site->id) === Gate::MODE_DESIGN ? ['path' => Gate::designPath((int) $site->id), 'exists' => Gate::design((int) $site->id)->design->exists] : null,
+            // Tokens installed, Builder still on the design file until use-tokens switches it.
+            'waiting' => Gate::waiting((int) $site->id),
             'deleted' => PartEditor::enabled() ? Plugin::getInstance()->partEditor->history()->store()->deleted((int) $site->id) : [],
         ]);
     }

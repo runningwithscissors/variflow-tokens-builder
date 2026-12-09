@@ -1,0 +1,32 @@
+{
+  "$comment": "Starter: a call to action to start from. Open: editors change anything in it.",
+  "name": "starter_cta",
+  "label": "Call to action",
+  "description": "A heading, a line of text and one button, in the brand scheme.",
+  "icon": "bullhorn",
+  "version": 1,
+  "lock": "open",
+  "root": "section",
+  "tree": [
+    {
+      "section": "cta",
+      "layouts": [
+        {
+          "preset": "full",
+          "columns": [
+            [
+              { "type": "heading", "fields": { "text": "Ready to start?", "level": "h2" } },
+              { "type": "text", "fields": { "body": "<p>One line on why to do it now.</p>" } },
+              {
+                "type": "buttons",
+                "children": [
+                  { "type": "button", "variant": "button:primary", "fields": { "link": { "url": "/", "label": "Get in touch" } } }
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

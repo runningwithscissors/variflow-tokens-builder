@@ -1,0 +1,26 @@
+{
+  "$comment": "Starter: a section of text to start from. Open: editors change anything in it.",
+  "name": "starter_section",
+  "label": "Text section",
+  "description": "A heading and a paragraph, in one column.",
+  "icon": "bars",
+  "version": 1,
+  "lock": "open",
+  "root": "section",
+  "tree": [
+    {
+      "section": "section",
+      "layouts": [
+        {
+          "preset": "full",
+          "columns": [
+            [
+              { "type": "heading", "fields": { "text": "A section heading", "level": "h2" } },
+              { "type": "text", "fields": { "body": "<p>Write this section's text here.</p>" } }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

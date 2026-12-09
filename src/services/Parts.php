@@ -87,7 +87,13 @@ class Parts extends Component
         }
         $tokens = Gate::tokens((int) $site->id);
 
-        return (new Verifier($this->loader(), new CraftContentLookup((int) $site->id), new \BisonDigital\VariflowBuilder\Craft\editor\CraftThumbnails((int) $site->id)))->verify((int) $site->id, (string) $site->handle, $tokens, $tokens === null ? Gate::problem((int) $site->id) : null);
+        return $this->verifyWith($site, $tokens, $tokens === null ? Gate::problem((int) $site->id) : null);
+    }
+
+    /** Verify one site's parts against a given design source (use-tokens checks the token build before switching). */
+    public function verifyWith(Site $site, ?\BisonDigital\VariflowBuilder\Library\Tokens\TokenSource $tokens, ?string $problem): VerifyResult
+    {
+        return (new Verifier($this->loader(), new CraftContentLookup((int) $site->id), new \BisonDigital\VariflowBuilder\Craft\editor\CraftThumbnails((int) $site->id)))->verify((int) $site->id, (string) $site->handle, $tokens, $problem);
     }
 
     /** A site by ID or handle; null for the primary site. */
