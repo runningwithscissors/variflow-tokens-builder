@@ -1,5 +1,5 @@
 {
-    "name": "bison-digital/craft-variflow-builder",
+    "name": "variflow/craft-builder",
     "description": "A page builder for Craft: sections, layouts and components your editors compose, on your design system (Variflow Tokens or a design file).",
     "type": "craft-plugin",
     "version": "1.0.0",
